@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #080A0C;
+  --bg-panel: #11161D;
+  --border-subtle: #1F2937;
+  --accent-cyan: #22D3EE;
+  --accent-amber: #F59E0B;
+  --accent-crimson: #EF4444;
+}
+
+html,
+body,
+#root {
+  background-color: var(--bg-canvas);
+  color: #E2E8F0;
+  font-family: var(--font-sans);
+  min-height: 100%;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-crimson {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  }
+  50% {
+    opacity: 0.72;
+    text-shadow: 0 0 2px rgba(239, 68, 68, 0.2);
+  }
+}
+
+.animate-pulse-crimson {
+  animation: pulse-crimson 1s ease-in-out infinite;
+}
+
+@keyframes flicker-ghost {
+  0%, 100% { opacity: 0.42; }
+  20% { opacity: 0.16; }
+  45% { opacity: 0.5; }
+  70% { opacity: 0.12; }
+  85% { opacity: 0.36; }
+}
+
+.animate-flicker-ghost {
+  animation: flicker-ghost 1.8s steps(3, end) infinite;
+}
+
+@keyframes speed-drop-flash {
+  0% {
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.95), 0 0 16px rgba(245, 158, 11, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.75), 0 0 8px rgba(34, 211, 238, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+  }
+}
+
+.animate-speed-flash {
+  animation: speed-drop-flash 0.65s ease-out;
+}
+
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 1.2s linear infinite;
+}
+
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-radar-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-pulse 3.6s ease-out infinite;
+}
+
+@keyframes micro-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-2px, 1px, 0); }
+  40% { transform: translate3d(2px, -1px, 0); }
+  60% { transform: translate3d(-1.5px, -1px, 0); }
+  80% { transform: translate3d(1.5px, 1px, 0); }
+}
+
+.animate-micro-shake {
+  animation: micro-shake 0.25s ease-in-out;
+}
+
+@keyframes edge-pulse-crimson {
+  0%, 100% {
+    box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.12);
+  }
+  50% {
+    box-shadow: inset 0 0 68px rgba(239, 68, 68, 0.28);
+  }
+}
+
+.animate-edge-pulse-crimson {
+  animation: edge-pulse-crimson 1.8s ease-in-out infinite;
+}
+
+/* Crisp inset top-edge highlight for cockpit panels */
+.bunker-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Subtle tactical scanline + micro-noise overlay */
+.scanlines {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 0);
+  background-size: 100% 3px, 18px 18px;
+  pointer-events: none;
+}
+
+/* Thin dark scrollbars for cockpit panels */
+.bunker-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.bunker-scroll::-webkit-scrollbar-track {
+  background: #0B0E12;
+}
+
+.bunker-scroll::-webkit-scrollbar-thumb {
+  background: #273244;
+  border-radius: 2px;
+}
+
+.bunker-scroll::-webkit-scrollbar-thumb:hover {
+  background: #38465E;
+}

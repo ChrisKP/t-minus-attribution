@@ -1,0 +1,271 @@
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { AuditLog } from './components/AuditLog';
+import { BriefPrincipalModal } from './components/BriefPrincipalModal';
+import { CommsPanel } from './components/CommsPanel';
+import { ContradictionStrip } from './components/ContradictionStrip';
+import { OrdersStrip } from './components/OrdersStrip';
+import { SensorDesk } from './components/SensorDesk';
+import { StartScreen } from './components/StartScreen';
+import { TacticalPlot } from './components/TacticalPlot';
+import { TopBar } from './components/TopBar';
+import { SCENARIOS } from './data/scenarios';
+import { createInitialState, simReducer } from './engine/simReducer';
+import { soundEngine } from './engine/soundEngine';
+import { loadRunHistory, saveRunHistoryEntry } from './engine/storage';
+import { RunHistoryEntry, ScenarioId, SpeedMultiplier } from './types/sim';
+
+export function App() {
+  const [state, dispatch] = useReducer(
+    simReducer,
+    undefined,
+    () => createInitialState('ghost-relay', 1.5, false)
+  );
+  const [history, setHistory] = useState<RunHistoryEntry[]>(() => loadRunHistory());
+  const [briefModalOpen, setBriefModalOpen] = useState(false);
+  const [isShaking, setIsShaking] = useState(false);
+
+  const savedAuditRef = useRef<number | null>(null);
+  const prevWholeSecRef = useRef<number>(state.lastTickWholeSec);
+  const prevPhaseRef = useRef<number>(state.phase);
+  const prevTaskCountRef = useRef<number>(state.completedTaskIds.length);
+  const prevHotlineIdRef = useRef<string | null>(null);
+  const prevGmdStatusRef = useRef<string>(state.gmdStatus);
+
+  // Sync mute state to audio engine
+  useEffect(() => {
+    soundEngine.setMuted(state.muted);
+  }, [state.muted]);
+
+  // Fixed-delta simulation loop (no pause during active crisis)
+  useEffect(() => {
+    if (state.screen !== 'playing') return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const frame = (now: number) => {
+      const realDelta = Math.min(0.25, (now - lastTime) / 1000);
+      lastTime = now;
+      if (realDelta > 0) {
+        dispatch({
+          type: 'TICK',
+          deltaSimSec: realDelta * state.speed,
+          deltaRealSec: realDelta,
+        });
+      }
+      rafId = requestAnimationFrame(frame);
+    };
+
+    rafId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafId);
+  }, [state.screen, state.speed]);
+
+  // Keyboard shortcuts for time compression (1, 2, 3 -> 1x, 2x, 4x; Space toggles 1x/4x)
+  useEffect(() => {
+    if (state.screen !== 'playing') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (briefModalOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (e.key === '1') {
+        dispatch({ type: 'SET_SPEED', speed: 1 });
+      } else if (e.key === '2') {
+        dispatch({ type: 'SET_SPEED', speed: 2 });
+      } else if (e.key === '3') {
+        dispatch({ type: 'SET_SPEED', speed: 4 });
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        dispatch({ type: 'SET_SPEED', speed: state.speed === 4 ? 1 : 4 });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [state.screen, state.speed, briefModalOpen]);
+
+  // Procedural Web Audio event triggers
+  useEffect(() => {
+    if (state.screen !== 'playing') return;
+
+    if (state.lastTickWholeSec !== prevWholeSecRef.current) {
+      prevWholeSecRef.current = state.lastTickWholeSec;
+      const shouldTick = state.speed < 4 || state.lastTickWholeSec % 2 === 0;
+      if (shouldTick) {
+        soundEngine.playTick(state.phase, state.speed);
+      }
+    }
+
+    if (state.phase !== prevPhaseRef.current) {
+      prevPhaseRef.current = state.phase;
+      soundEngine.playKlaxon();
+    }
+
+    if (state.completedTaskIds.length > prevTaskCountRef.current) {
+      prevTaskCountRef.current = state.completedTaskIds.length;
+      soundEngine.playTaskComplete();
+    }
+
+    const activeId = state.activeHotline?.def.id ?? null;
+    if (activeId && activeId !== prevHotlineIdRef.current) {
+      prevHotlineIdRef.current = activeId;
+      soundEngine.playHotlineRing();
+    } else if (!activeId) {
+      prevHotlineIdRef.current = null;
+    }
+    if (
+      state.gmdStatus !== prevGmdStatusRef.current &&
+      (state.gmdStatus === 'IN_FLIGHT' || state.gmdStatus === 'HIT' || state.gmdStatus === 'MISS')
+    ) {
+      setIsShaking(true);
+      window.setTimeout(() => setIsShaking(false), 260);
+    }
+    prevGmdStatusRef.current = state.gmdStatus;
+  }, [
+    state.screen,
+    state.speed,
+    state.lastTickWholeSec,
+    state.phase,
+    state.completedTaskIds.length,
+    state.activeHotline,
+    state.gmdStatus,
+  ]);
+
+  // Save completed run to localStorage once per run
+  useEffect(() => {
+    if (state.screen === 'audit' && state.auditResult && savedAuditRef.current !== state.runSeed) {
+      savedAuditRef.current = state.runSeed;
+      setBriefModalOpen(false);
+      const entry: RunHistoryEntry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        scenarioId: state.auditResult.scenarioId,
+        codename: state.auditResult.codename,
+        archetypeNumber: SCENARIOS[state.auditResult.scenarioId].archetypeNumber,
+        outcomeTitle: state.auditResult.outcomeTitle,
+        grade: state.auditResult.grade,
+        score: state.auditResult.score,
+        survived: state.auditResult.survived,
+        timestamp: Date.now(),
+      };
+      setHistory(saveRunHistoryEntry(entry));
+    }
+  }, [state.screen, state.auditResult, state.runSeed]);
+
+  const handleStart = (speed: SpeedMultiplier, scenarioId?: ScenarioId) => {
+    soundEngine.init();
+    savedAuditRef.current = null;
+    prevWholeSecRef.current = 1080;
+    prevPhaseRef.current = 1;
+    prevTaskCountRef.current = 0;
+    prevHotlineIdRef.current = null;
+    setBriefModalOpen(false);
+    dispatch({
+      type: 'START_RUN',
+      speed,
+      scenarioId,
+      seed: Math.random(),
+    });
+  };
+
+  if (state.screen === 'start') {
+    return (
+      <StartScreen
+        history={history}
+        defaultSpeed={state.speed}
+        onStart={handleStart}
+      />
+    );
+  }
+
+  if (state.screen === 'audit' && state.auditResult) {
+    return (
+      <AuditLog
+        result={state.auditResult}
+        history={history}
+        onPlayAgain={() => handleStart(state.speed)}
+        onReturnToTitle={() => dispatch({ type: 'RETURN_TO_TITLE' })}
+      />
+    );
+  }
+
+  const showCrimsonEdgePulse =
+    state.phase >= 4 || state.activeHotline?.status === 'ringing';
+
+  return (
+    <div
+      className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#080A0C] text-slate-100 relative ${
+        isShaking ? 'animate-micro-shake' : ''
+      }`}
+    >
+      <div className="scanlines fixed inset-0 z-0" />
+      {showCrimsonEdgePulse && (
+        <div className="animate-edge-pulse-crimson pointer-events-none fixed inset-0 z-30" />
+      )}
+
+      <div className="relative z-10 flex flex-col flex-1 min-h-0">
+        {/* Top Bar */}
+        <TopBar
+          state={state}
+          onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
+          onSetSpeed={(speed) => dispatch({ type: 'SET_SPEED', speed })}
+        />
+
+        {/* Locked 3-Column Cockpit */}
+        <main className="flex-1 min-h-0 p-2 grid grid-cols-1 lg:grid-cols-[310px_1fr_320px] gap-2 overflow-y-auto lg:overflow-hidden">
+          <SensorDesk
+            state={state}
+            onStartTask={(slotIndex, taskId) =>
+              dispatch({ type: 'START_TASK', slotIndex, taskId })
+            }
+            onSetFeedTrust={(feedId, trustState) =>
+              dispatch({ type: 'SET_FEED_TRUST', feedId, trustState })
+            }
+          />
+
+          <div className="flex flex-col min-h-0 gap-2">
+            <TacticalPlot state={state} />
+            <ContradictionStrip state={state} />
+          </div>
+
+          <CommsPanel
+            state={state}
+            onAnswerHotline={() => dispatch({ type: 'ANSWER_HOTLINE' })}
+            onChooseStance={(stanceId) => dispatch({ type: 'CHOOSE_STANCE', stanceId })}
+            onDismissHotline={() => dispatch({ type: 'DISMISS_HOTLINE' })}
+            onOpenBriefModal={() => {
+              dispatch({ type: 'AUTO_DROP_SPEED' });
+              setBriefModalOpen(true);
+            }}
+          />
+        </main>
+
+        {/* Bottom Orders Strip */}
+        <OrdersStrip
+          state={state}
+          onRaiseDefcon={() => dispatch({ type: 'RAISE_DEFCON' })}
+          onFireGmd={() => {
+            soundEngine.playKlaxon();
+            dispatch({ type: 'FIRE_GMD' });
+          }}
+          onIssueEas={() => dispatch({ type: 'ISSUE_EAS' })}
+          onScrambleBombers={() => dispatch({ type: 'SCRAMBLE_BOMBERS' })}
+          onStandDown={() => dispatch({ type: 'STAND_DOWN' })}
+          onHoldStart={() => dispatch({ type: 'AUTO_DROP_SPEED' })}
+        />
+      </div>
+
+      {briefModalOpen && (
+        <BriefPrincipalModal
+          state={state}
+          onClose={() => setBriefModalOpen(false)}
+          onSubmit={(assessment, origin) =>
+            dispatch({ type: 'SUBMIT_BRIEF', assessment, origin })
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
