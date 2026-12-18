@@ -25,7 +25,26 @@ export function App() {
   const [history, setHistory] = useState<RunHistoryEntry[]>(() => loadRunHistory());
   const [briefModalOpen, setBriefModalOpen] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
+  const [themeMode, setThemeMode] = useState<'ops' | 'red'>(() => {
+    try {
+      return localStorage.getItem('tminus_theme') === 'red' ? 'red' : 'ops';
+    } catch {
+      return 'ops';
+    }
+  });
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const toggleTheme = () => {
+    setThemeMode((prev) => {
+      const next = prev === 'ops' ? 'red' : 'ops';
+      try {
+        localStorage.setItem('tminus_theme', next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -288,7 +307,7 @@ export function App() {
 
   if (state.screen === 'start') {
     return (
-      <div ref={rootRef} className="overscroll-none">
+      <div ref={rootRef} data-theme={themeMode} className="overscroll-none">
         <StartScreen
           history={history}
           defaultSpeed={state.speed}
@@ -301,7 +320,7 @@ export function App() {
 
   if (state.screen === 'audit' && state.auditResult) {
     return (
-      <div ref={rootRef} className="overscroll-none">
+      <div ref={rootRef} data-theme={themeMode} className="overscroll-none">
         <AuditLog
           result={state.auditResult}
           history={history}
@@ -319,7 +338,8 @@ export function App() {
   return (
     <div
       ref={rootRef}
-      className={`h-[100dvh] overflow-hidden overscroll-none flex flex-col bg-[#080A0C] text-slate-100 relative ${
+      data-theme={themeMode}
+      className={`h-[100dvh] overflow-hidden overscroll-none flex flex-col bg-[var(--bg-canvas)] text-slate-100 relative ${
         isShaking ? 'animate-micro-shake' : ''
       }`}
     >
@@ -332,6 +352,8 @@ export function App() {
         {/* Top Bar */}
         <TopBar
           state={state}
+          themeMode={themeMode}
+          onToggleTheme={toggleTheme}
           onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
           onSetSpeed={(speed) => dispatch({ type: 'SET_SPEED', speed })}
           onTogglePause={() => dispatch({ type: 'TOGGLE_PAUSE' })}

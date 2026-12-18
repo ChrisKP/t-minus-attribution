@@ -219,18 +219,25 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
     ? mapView.trackLabel ?? 'RV-1'
     : mapView.trackLabel ?? 'NP-01';
 
+  const formatCoord = (val: number, pos: string, neg: string) =>
+    `${Math.abs(val).toFixed(2)}°${val >= 0 ? pos : neg}`;
+  const trackLatLon = `${formatCoord(currentLonLat[1], 'N', 'S')} / ${formatCoord(currentLonLat[0], 'E', 'W')}`;
+  const dLon = targetCoords[0] - currentLonLat[0];
+  const dLat = targetCoords[1] - currentLonLat[1];
+  const bearingDeg = ((Math.atan2(dLon, dLat) * 180) / Math.PI + 360) % 360;
+
   return (
-    <div className="bunker-panel relative flex-1 min-h-[260px] bg-[#080A0C] border border-[#1F2937] overflow-hidden flex flex-col">
+    <div className="bunker-panel c2-frame relative flex-1 min-h-[260px] bg-[#07090B] border border-[#1E2936] overflow-hidden flex flex-col">
       {/* Subtle header bar */}
-      <div className="shrink-0 px-3 py-1.5 border-b border-[#1F2937] bg-[#0D1117] flex items-center justify-between font-mono text-[10px]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-cyan-400" />
-          <span className="font-semibold tracking-wider text-slate-200 uppercase">
-            {mapView.title}
+      <div className="shrink-0 px-3 py-1.5 border-b border-[#1E2936] bg-[#0A0E13] flex items-center justify-between font-mono text-[10px]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 bg-cyan-400 shrink-0" />
+          <span className="font-bold tracking-[0.16em] text-slate-200 uppercase truncate">
+            // 02 CORRELATED PLOT — {mapView.title.split(' // ')[0]}
           </span>
         </div>
         <span
-          className={`uppercase tracking-wider font-semibold ${
+          className={`uppercase tracking-[0.14em] font-bold shrink-0 ${
             sbirsFlagged
               ? 'text-red-400'
               : decoysActive && !state.decoyDiscriminated
@@ -239,12 +246,12 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
           }`}
         >
           {sbirsFlagged
-            ? 'TRACK: UNTRUSTED / SPOOF FLAG'
+            ? 'SPOOF-SUSPECT'
             : decoysActive && !state.decoyDiscriminated
-            ? `MULTI-OBJECT CLUTTER (${(mapView.decoyCount ?? 3) + 1} SIGS)`
+            ? `CONTESTED [${(mapView.decoyCount ?? 3) + 1} SIG]`
             : decoysActive && state.decoyDiscriminated
-            ? `TARGET ISOLATED: [${trackTag}]`
-            : 'ACTIVE TRACKING'}
+            ? `LOCKED [${trackTag}]`
+            : 'NOMINAL TRACK'}
         </span>
       </div>
 
@@ -307,10 +314,26 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
           {/* Offline Natural Earth 110m landmasses */}
           <path
             d={mapData.landPath}
-            fill="#141B24"
-            stroke="#2A394A"
+            fill="var(--c2-land, #131A23)"
+            stroke="var(--c2-coast, #2A394A)"
             strokeWidth="1"
           />
+
+          {/* Subtle degree tick marks along viewport border */}
+          <g stroke="#243244" strokeWidth="1" opacity="0.7" pointerEvents="none">
+            {[60, 120, 180, 240, 300, 360, 420, 480, 540, 600].map((tx) => (
+              <g key={`tx-${tx}`}>
+                <line x1={tx} y1={0} x2={tx} y2={6} />
+                <line x1={tx} y1={VIEW_H - 6} x2={tx} y2={VIEW_H} />
+              </g>
+            ))}
+            {[50, 100, 150, 200, 250, 300, 350].map((ty) => (
+              <g key={`ty-${ty}`}>
+                <line x1={0} y1={ty} x2={6} y2={ty} />
+                <line x1={VIEW_W - 6} y1={ty} x2={VIEW_W} y2={ty} />
+              </g>
+            ))}
+          </g>
 
           {/* Subtle expanding range-ring pulse around primary theater sensor */}
           {primarySensor && (
@@ -361,15 +384,26 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
             />
           )}
 
-          {/* Theater Stations */}
+          {/* Theater Stations with minimal leader lines */}
           {mapData.projectedStations.map((st) => {
             const [x, y] = st.px;
             const [ox, oy] = st.labelOffset ?? [8, 4];
             const anchor = st.textAnchor ?? 'start';
+            const leaderX = x + ox * 0.65;
+            const leaderY = y + oy * 0.65;
 
             if (st.kind === 'interceptor') {
               return (
                 <g key={st.id} filter={gmdWindowOpen ? 'url(#glowCyan)' : undefined}>
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={leaderX}
+                    y2={leaderY}
+                    stroke={gmdWindowOpen ? '#22D3EE' : '#475569'}
+                    strokeWidth="0.6"
+                    opacity="0.55"
+                  />
                   <rect
                     x={x - 4.5}
                     y={y - 4.5}
@@ -754,10 +788,26 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
         </div>
 
         {sbirsFlagged && (
-          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 border border-red-500/70 bg-red-950/80 font-mono text-[10px] font-bold tracking-widest text-red-200 uppercase">
-            TRACK UNTRUSTED — FLAGGED COMPROMISED
+          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-1 border border-red-500/70 bg-red-950/85 font-mono text-[10px] font-bold tracking-widest text-red-200 uppercase">
+            SPOOF-SUSPECT — TRACK FLAGGED COMPROMISED
           </div>
         )}
+
+        {/* Compact military legend block */}
+        <div className="pointer-events-none hidden sm:flex absolute bottom-2 left-2 bg-[#080B0F]/85 border border-[#1E2936] px-2 py-1 font-mono text-[8.5px] uppercase tracking-wider text-slate-400 items-center gap-2.5">
+          <span className="flex items-center gap-1"><span className="w-2 h-2 border border-red-500 inline-block" />TGT</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 border border-cyan-400 rotate-45 inline-block" />INTCP</span>
+          <span className="flex items-center gap-1"><span className="w-0 h-0 border-l-[4px] border-r-[4px] border-b-[7px] border-l-transparent border-r-transparent border-b-cyan-400 inline-block" />RDR</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-1.5 border border-cyan-300 inline-block" />SEA</span>
+        </div>
+      </div>
+
+      {/* Slim telemetry border strip */}
+      <div className="shrink-0 px-3 py-1 border-t border-[#1E2936] bg-[#0A0E13] flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tabular-nums uppercase tracking-wider text-slate-400">
+        <span>TRK <strong className="text-slate-200">{trackTag}</strong>: {trackLatLon}</span>
+        <span>BRG <strong className="text-slate-200">{String(Math.round(bearingDeg)).padStart(3, '0')}°</strong></span>
+        <span>ALT <strong className="text-slate-200">{estAltKm} km</strong></span>
+        <span>VEL <strong className="text-slate-200">{estVelKms} km/s</strong></span>
       </div>
     </div>
   );

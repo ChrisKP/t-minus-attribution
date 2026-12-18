@@ -85,15 +85,15 @@ export const SensorDesk: React.FC<SensorDeskProps> = ({
   const orderedFeeds = [...state.feeds].sort((a, b) => a.receivedAtSimSec - b.receivedAtSimSec);
 
   return (
-    <section className="bunker-panel flex flex-col min-h-0 bg-[#11161D] border border-[#1F2937] overflow-hidden">
+    <section className="bunker-panel c2-frame flex flex-col min-h-0 bg-[#0E1319] border border-[#1E2936] overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 px-3 py-2 border-b border-[#1F2937] bg-[#0D1117] flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+      <div className="shrink-0 px-3 py-1.5 border-b border-[#1E2936] bg-[#0A0E13] flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-slate-200 uppercase">
           <Radar className="w-3.5 h-3.5 text-cyan-400" />
-          Sensor & Verification Desk
+          <span>// 01 SENSOR TASKING</span>
         </div>
-        <span className="font-mono text-[10px] tabular-nums text-cyan-300">
-          BW: {activeCount}/2
+        <span className="font-mono text-[10px] tabular-nums text-cyan-300 font-semibold">
+          CH {activeCount}/2
         </span>
       </div>
 

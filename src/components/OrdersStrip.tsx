@@ -47,7 +47,7 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
     state.defcon === 1 ? 'MAX DEFCON 1' : `RAISE DEFCON ${state.defcon - 1}`;
 
   return (
-    <footer className="bunker-panel shrink-0 bg-[#11161D] border-t border-[#1F2937] px-3 py-2">
+    <footer className="bunker-panel c2-frame shrink-0 bg-[#0E1319] border-t border-[#1E2936] px-3 py-2">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         {/* 1. RAISE DEFCON */}
         {defconNeedsTwoKey ? (

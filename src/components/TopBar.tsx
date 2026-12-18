@@ -6,6 +6,8 @@ import { SimState, SpeedMultiplier } from '../types/sim';
 
 interface TopBarProps {
   state: SimState;
+  themeMode: 'ops' | 'red';
+  onToggleTheme: () => void;
   onToggleMute: () => void;
   onSetSpeed: (speed: SpeedMultiplier) => void;
   onTogglePause: () => void;
@@ -16,6 +18,8 @@ const SPEED_OPTIONS: SpeedMultiplier[] = [1, 5, 10];
 
 export const TopBar: React.FC<TopBarProps> = ({
   state,
+  themeMode,
+  onToggleTheme,
   onToggleMute,
   onSetSpeed,
   onTogglePause,
@@ -48,7 +52,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       : 'bg-cyan-400';
 
   return (
-    <header className="bunker-panel shrink-0 bg-[#11161D] border-b border-[#1F2937] px-3 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+    <header className="bunker-panel c2-frame shrink-0 bg-[#0E1319] border-b border-[#1E2936] px-3 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
       {/* Left: Brand & Relentless Clock */}
       <div className="flex items-center gap-4 min-w-0">
         <div className="hidden sm:flex flex-col leading-none">
@@ -226,6 +230,19 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          title="Toggle OPS / RED-LIGHT Bunker Mode"
+          className={`px-2 py-1 border font-mono text-[10px] font-bold tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+            themeMode === 'red'
+              ? 'border-red-500 bg-red-950/60 text-red-200'
+              : 'border-[#1E2936] bg-[#080B0F] text-cyan-300 hover:border-slate-500'
+          }`}
+        >
+          {themeMode === 'red' ? 'RED' : 'OPS'}
+        </button>
 
         <button
           type="button"

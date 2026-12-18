@@ -100,33 +100,52 @@ export const TwoKeyButton: React.FC<TwoKeyButtonProps> = ({
     cyan: 'bg-cyan-500/40',
   }[variant];
 
+  const cautionClass = disabled
+    ? ''
+    : variant === 'amber'
+    ? 'c2-caution-amber'
+    : variant === 'crimson'
+    ? 'c2-caution-strip'
+    : '';
+
+  const ledColor = disabled
+    ? 'bg-slate-700'
+    : variant === 'amber'
+    ? 'bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)]'
+    : variant === 'crimson'
+    ? 'bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.85)]'
+    : 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.8)]';
+
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onPointerDown={handlePointerDown}
-      onPointerUp={stopHold}
-      onPointerLeave={stopHold}
-      onPointerCancel={stopHold}
-      onContextMenu={(e) => e.preventDefault()}
-      className={`relative overflow-hidden select-none touch-none border px-3 py-2 text-left transition-colors font-mono cursor-pointer disabled:cursor-not-allowed ${borderClasses} ${className}`}
-    >
-      {/* Hold fill bar */}
-      <div
-        className={`absolute inset-y-0 left-0 ${fillColor} pointer-events-none transition-none`}
-        style={{ width: `${progress * 100}%` }}
-      />
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase truncate">
-            {icon}
-            <span>{label}</span>
-          </div>
-          <div className="text-[10px] text-slate-400 tabular-nums mt-0.5 truncate">
-            {holding ? `HOLD ${(Math.max(0, (holdDurationMs * (1 - progress)) / 1000)).toFixed(1)}S — KEY ENGAGED` : sublabel ?? 'HOLD 2.0S (TWO-KEY)'}
+    <div className={`c2-well p-[2px] border border-[#1E2936] ${cautionClass}`}>
+      <button
+        type="button"
+        disabled={disabled}
+        onPointerDown={handlePointerDown}
+        onPointerUp={stopHold}
+        onPointerLeave={stopHold}
+        onPointerCancel={stopHold}
+        onContextMenu={(e) => e.preventDefault()}
+        className={`relative w-full h-full overflow-hidden select-none touch-none border px-3 py-1.5 text-left transition-colors font-mono cursor-pointer disabled:cursor-not-allowed ${borderClasses} ${className}`}
+      >
+        {/* Hold fill bar */}
+        <div
+          className={`absolute inset-y-0 left-0 ${fillColor} pointer-events-none transition-none`}
+          style={{ width: `${progress * 100}%` }}
+        />
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase truncate">
+              <span className={`w-1.5 h-1.5 shrink-0 ${ledColor}`} />
+              {icon}
+              <span>{label}</span>
+            </div>
+            <div className="text-[9px] text-slate-400 tabular-nums mt-0.5 tracking-wider uppercase truncate">
+              {holding ? `KEY ENGAGED • ${(Math.max(0, (holdDurationMs * (1 - progress)) / 1000)).toFixed(1)}S` : sublabel ?? 'TWO-KEY • HOLD 2.0S'}
+            </div>
           </div>
         </div>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 };

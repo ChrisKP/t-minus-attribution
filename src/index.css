@@ -7,12 +7,115 @@
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #080A0C;
-  --bg-panel: #11161D;
-  --border-subtle: #1F2937;
+  --bg-canvas: #07090B;
+  --bg-panel: #0E1319;
+  --bg-well: #080B0F;
+  --border-subtle: #1E2936;
+  --c2-accent: #22D3EE;
+  --c2-accent-soft: rgba(34, 211, 238, 0.16);
+  --c2-warn: #F59E0B;
+  --c2-danger: #EF4444;
+  --c2-coast: #2A394A;
+  --c2-land: #131A23;
   --accent-cyan: #22D3EE;
   --accent-amber: #F59E0B;
   --accent-crimson: #EF4444;
+}
+
+/* Night-vision bunker RED-LIGHT theme */
+[data-theme="red"] {
+  --bg-canvas: #090404;
+  --bg-panel: #120707;
+  --bg-well: #0A0404;
+  --border-subtle: #3B1616;
+  --c2-accent: #DC2626;
+  --c2-accent-soft: rgba(220, 38, 38, 0.18);
+  --c2-warn: #D97706;
+  --c2-danger: #F87171;
+  --c2-coast: #5C2222;
+  --c2-land: #1A0909;
+  filter: saturate(0.95) sepia(0.08);
+}
+
+[data-theme="red"] .text-cyan-100,
+[data-theme="red"] .text-cyan-200,
+[data-theme="red"] .text-cyan-300,
+[data-theme="red"] .text-cyan-400 {
+  color: #FCA5A5 !important;
+}
+
+[data-theme="red"] .border-cyan-400,
+[data-theme="red"] .border-cyan-500,
+[data-theme="red"] .border-cyan-500\/40,
+[data-theme="red"] .border-cyan-500\/50,
+[data-theme="red"] .border-cyan-500\/60,
+[data-theme="red"] .border-cyan-500\/70,
+[data-theme="red"] .border-cyan-500\/80 {
+  border-color: rgba(220, 38, 38, 0.65) !important;
+}
+
+[data-theme="red"] .bg-cyan-400,
+[data-theme="red"] .bg-cyan-500 {
+  background-color: #DC2626 !important;
+}
+
+[data-theme="red"] .bg-cyan-950\/15,
+[data-theme="red"] .bg-cyan-950\/20,
+[data-theme="red"] .bg-cyan-950\/25,
+[data-theme="red"] .bg-cyan-950\/30,
+[data-theme="red"] .bg-cyan-950\/35,
+[data-theme="red"] .bg-cyan-950\/40,
+[data-theme="red"] .bg-cyan-950\/50 {
+  background-color: rgba(127, 29, 29, 0.25) !important;
+}
+
+/* Corner registration brackets for authentic C2 panels */
+.c2-frame {
+  position: relative;
+  border-radius: 0px !important;
+  background-image:
+    linear-gradient(to right, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to left, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to right, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to top, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to left, var(--c2-accent) 1.5px, transparent 1.5px),
+    linear-gradient(to top, var(--c2-accent) 1.5px, transparent 1.5px);
+  background-repeat: no-repeat;
+  background-size: 9px 9px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
+}
+
+/* Recessed console well for Orders Switchboard */
+.c2-well {
+  background: var(--bg-well);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* Hatched/striped caution border around armed Two-Key holds */
+.c2-caution-strip {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.28) 0px,
+    rgba(239, 68, 68, 0.28) 6px,
+    rgba(0, 0, 0, 0.35) 6px,
+    rgba(0, 0, 0, 0.35) 12px
+  );
+}
+
+.c2-caution-amber {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.26) 0px,
+    rgba(245, 158, 11, 0.26) 6px,
+    rgba(0, 0, 0, 0.35) 6px,
+    rgba(0, 0, 0, 0.35) 12px
+  );
 }
 
 html,

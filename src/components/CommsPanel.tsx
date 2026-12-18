@@ -34,15 +34,15 @@ export const CommsPanel: React.FC<CommsPanelProps> = ({
       : null;
 
   return (
-    <section className="bunker-panel flex flex-col min-h-0 bg-[#11161D] border border-[#1F2937] overflow-hidden">
+    <section className="bunker-panel c2-frame flex flex-col min-h-0 bg-[#0E1319] border border-[#1E2936] overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 px-3 py-2 border-b border-[#1F2937] bg-[#0D1117] flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+      <div className="shrink-0 px-3 py-1.5 border-b border-[#1E2936] bg-[#0A0E13] flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-slate-200 uppercase">
           <Radio className="w-3.5 h-3.5 text-amber-400" />
-          Live Hotlines & Red Line
+          <span>// 03 COMMS &amp; NCA</span>
         </div>
-        <span className="font-mono text-[10px] text-slate-500 uppercase">
-          {state.transcript.length} LOGS
+        <span className="font-mono text-[9px] text-slate-400 uppercase tabular-nums tracking-wider">
+          LOG [{state.transcript.length}]
         </span>
       </div>
 
