@@ -95,6 +95,11 @@ export const AuditLog: React.FC<AuditLogProps> = ({
               <span className="font-mono text-[10px] uppercase text-slate-300">Optimal Line: </span>
               {result.optimalSummary}
             </div>
+            {result.compoundNote && (
+              <div className="mt-2 border border-amber-500/45 bg-amber-950/20 px-2.5 py-2 text-[11px] font-mono text-amber-200 leading-snug">
+                {result.compoundNote}
+              </div>
+            )}
           </div>
 
           <div className="border border-amber-500/50 bg-amber-950/15 p-4 space-y-2">

@@ -60,7 +60,7 @@ export interface MapViewConfig {
 
 export type DefconLevel = 4 | 3 | 2 | 1;
 
-export type SpeedMultiplier = 1 | 1.5 | 2 | 4;
+export type SpeedMultiplier = 1 | 1.5 | 2 | 4 | 5 | 10;
 
 export type GmdStatus =
   | 'LOCKED_EARLY'
@@ -247,6 +247,12 @@ export interface DebriefArtifacts {
   };
 }
 
+export interface SeedVariance {
+  sensorJitterSec: number;
+  inconclusiveRoll: number;
+  deceptiveHotlineFlag: boolean;
+}
+
 export interface AuditResult {
   scenarioId: ScenarioId;
   codename: string;
@@ -257,6 +263,7 @@ export interface AuditResult {
   geopoliticalFallout: string;
   groundTruthSummary: string;
   optimalSummary: string;
+  compoundNote?: string;
   turningPoint: {
     simSec: number;
     label: string;
@@ -318,6 +325,8 @@ export interface SimState {
   playerEvents: PlayerEvent[];
   muted: boolean;
   runSeed: number;
+  seedVariance: SeedVariance;
+  missedHotlineCount: number;
   lastTickWholeSec: number;
   autoDropFlashSeq: number;
   auditResult: AuditResult | null;

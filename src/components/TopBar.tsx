@@ -12,7 +12,7 @@ interface TopBarProps {
   onReload: () => void;
 }
 
-const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4];
+const SPEED_OPTIONS: SpeedMultiplier[] = [1, 5, 10];
 
 export const TopBar: React.FC<TopBarProps> = ({
   state,
@@ -76,7 +76,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             </span>
             {state.speed > 1 && !state.isPaused && (
               <span
-                className="font-mono text-sm font-bold text-[#F59E0B] tracking-tighter animate-pulse select-none"
+                className={`font-mono text-sm font-bold tracking-tighter animate-pulse select-none ${
+                  state.speed >= 10 ? 'text-red-400' : 'text-[#F59E0B]'
+                }`}
                 title={`Time compression active (${state.speed}x)`}
               >
                 &gt;&gt;
@@ -91,10 +93,11 @@ export const TopBar: React.FC<TopBarProps> = ({
             }`}
             role="group"
             aria-label="Time compression speed"
-            title="Time Compression (Keys: 1, 2, 3 or Space to toggle 1x/4x)"
+            title="Time Compression (Keys: 1=1x, 2=5x, 3=10x, Space toggles 1x/10x)"
           >
             {SPEED_OPTIONS.map((spd) => {
               const active = state.speed === spd;
+              const isMax = spd >= 10;
               const isCompressed = spd > 1;
               return (
                 <button
@@ -103,7 +106,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                   onClick={() => onSetSpeed(spd)}
                   className={`px-1.5 py-0.5 font-semibold tabular-nums transition-colors cursor-pointer ${
                     active
-                      ? isCompressed
+                      ? isMax
+                        ? 'bg-red-950/60 text-amber-200 border border-red-500/80'
+                        : isCompressed
                         ? 'bg-amber-500/25 text-amber-200 border border-amber-500/80'
                         : 'bg-cyan-950/50 text-cyan-200 border border-cyan-500/70'
                       : 'text-slate-400 hover:text-slate-200 border border-transparent'

@@ -140,7 +140,7 @@ export function App() {
     return () => cancelAnimationFrame(rafId);
   }, [state.screen, state.speed, state.isPaused]);
 
-  // Keyboard shortcuts for pause (P) and time compression (1, 2, 3 -> 1x, 2x, 4x; Space toggles 1x/4x)
+  // Keyboard shortcuts for pause (P) and time compression (1, 2, 3 -> 1x, 5x, 10x; Space toggles 1x/10x)
   useEffect(() => {
     if (state.screen !== 'playing') return;
 
@@ -154,18 +154,20 @@ export function App() {
       } else if (e.key === '1') {
         dispatch({ type: 'SET_SPEED', speed: 1 });
       } else if (e.key === '2') {
-        dispatch({ type: 'SET_SPEED', speed: 2 });
+        dispatch({ type: 'SET_SPEED', speed: 5 });
       } else if (e.key === '3') {
-        dispatch({ type: 'SET_SPEED', speed: 4 });
+        dispatch({ type: 'SET_SPEED', speed: 10 });
       } else if (e.code === 'Space') {
         e.preventDefault();
-        dispatch({ type: 'SET_SPEED', speed: state.speed === 4 ? 1 : 4 });
+        if (!state.isPaused) {
+          dispatch({ type: 'SET_SPEED', speed: state.speed === 10 ? 1 : 10 });
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state.screen, state.speed, briefModalOpen]);
+  }, [state.screen, state.speed, state.isPaused, briefModalOpen]);
 
   // Procedural Web Audio event triggers
   useEffect(() => {
@@ -173,7 +175,14 @@ export function App() {
 
     if (state.lastTickWholeSec !== prevWholeSecRef.current) {
       prevWholeSecRef.current = state.lastTickWholeSec;
-      const shouldTick = state.speed < 4 || state.lastTickWholeSec % 2 === 0;
+      const shouldTick =
+        state.speed >= 10
+          ? state.lastTickWholeSec % 6 === 0
+          : state.speed >= 5
+          ? state.lastTickWholeSec % 3 === 0
+          : state.speed >= 4
+          ? state.lastTickWholeSec % 2 === 0
+          : true;
       if (shouldTick) {
         soundEngine.playTick(state.phase, state.speed);
       }

@@ -185,7 +185,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'cyber-relay',
-        name: 'Cyber Relay Integrity Check',
+        name: 'Signal Integrity Sweep',
         source: 'DISA / CYBERCOM',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -205,7 +205,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'aegis-jp',
-        name: 'Ping Japan Aegis Radar',
+        name: 'Forward Radar Cross-Check',
         source: 'PACOM / JMSDF',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -225,11 +225,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'nsa-subcomms',
-        name: 'NSA Sub-Comms Sweep',
+        name: 'VLF / Fleet Traffic Audit',
         source: 'NSA / FLTSAT',
         durationSec: 45,
         availableFromSimSec: 1080,
-        description: 'Scan VLF/ELF channels for emergency submarine launch or abort transmissions.',
+        description: 'Review VLF/ELF traffic cadence for anomalous fleet command bursts.',
         resultFeed: {
           id: 'res-nsa-subcomms',
           source: 'NSA SUB-COMMS',
@@ -243,7 +243,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'boost-plume',
-        name: 'Boost Plume Spectral Analysis',
+        name: 'Plume Spectral Correlation',
         source: 'SBIRS SPECTROMETER',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -261,11 +261,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'micro-doppler',
-        name: 'SBX-1 Micro-Doppler Tumble Scan',
+        name: 'Kinematics & RCS Profile',
         source: 'SBX-1 X-BAND',
         durationSec: 35,
         availableFromSimSec: 1080,
-        description: 'Measure micro-Doppler modulation to identify warhead spin or tumbling booster stage.',
+        description: 'Measure micro-Doppler return modulation to characterize flight stability.',
         resultFeed: {
           id: 'res-micro-doppler',
           source: 'SBX-1 DOPPLER',
@@ -279,7 +279,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'space-track',
-        name: 'Space-Track Filing Cross-Check',
+        name: 'Civil / Orbital Filing Audit',
         source: '18TH SPACE DEFENSE',
         durationSec: 25,
         availableFromSimSec: 1080,
@@ -297,11 +297,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'decoy-discrim',
-        name: 'SBX-1 Decoy Discrimination',
+        name: 'Multi-Object Resolution',
         source: 'SBX-1 / MDA',
         durationSec: 45,
         availableFromSimSec: 840,
-        description: 'Separate heavy reentry vehicles from Mylar balloon decoys or booster debris.',
+        description: 'Resolve individual radar signatures across the midcourse engagement corridor.',
         resultFeed: {
           id: 'res-decoy-discrim',
           source: 'MDA DISCRIMINATION',
@@ -315,7 +315,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'propellant-chem',
-        name: 'Propellant Chemistry Deep Scan',
+        name: 'MASINT Burn Ratio Scan',
         source: 'MASINT / SBIRS',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -463,7 +463,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'cyber-relay',
-        name: 'Cyber Relay Integrity Check',
+        name: 'Signal Integrity Sweep',
         source: 'DISA / CYBERCOM',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -481,7 +481,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'aegis-jp',
-        name: 'Ping Japan Aegis Radar',
+        name: 'Forward Radar Cross-Check',
         source: 'PACOM / JMSDF',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -499,11 +499,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'nsa-subcomms',
-        name: 'NSA Sub-Comms Sweep',
+        name: 'VLF / Fleet Traffic Audit',
         source: 'NSA / FLTSAT',
         durationSec: 45,
         availableFromSimSec: 1080,
-        description: 'Scan VLF/ELF channels for emergency submarine launch or abort transmissions.',
+        description: 'Review VLF/ELF traffic cadence for anomalous fleet command bursts.',
         resultFeed: {
           id: 'res-nsa-subcomms',
           source: 'NSA SUB-COMMS',
@@ -519,7 +519,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'boost-plume',
-        name: 'Boost Plume Spectral Analysis',
+        name: 'Plume Spectral Correlation',
         source: 'SBIRS SPECTROMETER',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -539,11 +539,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'micro-doppler',
-        name: 'SBX-1 Micro-Doppler Tumble Scan',
+        name: 'Kinematics & RCS Profile',
         source: 'SBX-1 X-BAND',
         durationSec: 35,
         availableFromSimSec: 1080,
-        description: 'Measure micro-Doppler modulation to identify warhead spin or tumbling booster stage.',
+        description: 'Measure micro-Doppler return modulation to characterize flight stability.',
         resultFeed: {
           id: 'res-micro-doppler',
           source: 'SBX-1 DOPPLER',
@@ -557,7 +557,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'space-track',
-        name: 'Space-Track Filing Cross-Check',
+        name: 'Civil / Orbital Filing Audit',
         source: '18TH SPACE DEFENSE',
         durationSec: 25,
         availableFromSimSec: 1080,
@@ -575,11 +575,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'decoy-discrim',
-        name: 'SBX-1 Decoy Discrimination',
+        name: 'Multi-Object Resolution',
         source: 'SBX-1 / MDA',
         durationSec: 45,
         availableFromSimSec: 840,
-        description: 'Separate heavy reentry vehicles from Mylar balloon decoys or booster debris.',
+        description: 'Resolve individual radar signatures across the midcourse engagement corridor.',
         resultFeed: {
           id: 'res-decoy-discrim',
           source: 'MDA DISCRIMINATION',
@@ -594,7 +594,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'propellant-chem',
-        name: 'Propellant Chemistry Deep Scan',
+        name: 'MASINT Burn Ratio Scan',
         source: 'MASINT / SBIRS',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -737,7 +737,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'cyber-relay',
-        name: 'Cyber Relay Integrity Check',
+        name: 'Signal Integrity Sweep',
         source: 'DISA / CYBERCOM',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -755,7 +755,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'aegis-jp',
-        name: 'Ping Japan Aegis Radar',
+        name: 'Forward Radar Cross-Check',
         source: 'PACOM / JMSDF',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -773,11 +773,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'nsa-subcomms',
-        name: 'NSA Sub-Comms Sweep',
+        name: 'VLF / Fleet Traffic Audit',
         source: 'NSA / FLTSAT',
         durationSec: 45,
         availableFromSimSec: 1080,
-        description: 'Scan VLF/ELF channels for emergency submarine launch or abort transmissions.',
+        description: 'Review VLF/ELF traffic cadence for anomalous fleet command bursts.',
         resultFeed: {
           id: 'res-nsa-subcomms',
           source: 'NSA SUB-COMMS',
@@ -791,7 +791,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'boost-plume',
-        name: 'Boost Plume Spectral Analysis',
+        name: 'Plume Spectral Correlation',
         source: 'SBIRS SPECTROMETER',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -809,11 +809,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'micro-doppler',
-        name: 'SBX-1 Micro-Doppler Tumble Scan',
+        name: 'Kinematics & RCS Profile',
         source: 'SBX-1 X-BAND',
         durationSec: 35,
         availableFromSimSec: 1080,
-        description: 'Measure micro-Doppler modulation to identify warhead spin or tumbling booster stage.',
+        description: 'Measure micro-Doppler return modulation to characterize flight stability.',
         resultFeed: {
           id: 'res-micro-doppler',
           source: 'SBX-1 DOPPLER',
@@ -829,7 +829,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'space-track',
-        name: 'Space-Track Filing Cross-Check',
+        name: 'Civil / Orbital Filing Audit',
         source: '18TH SPACE DEFENSE',
         durationSec: 25,
         availableFromSimSec: 1080,
@@ -849,11 +849,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'decoy-discrim',
-        name: 'SBX-1 Decoy Discrimination',
+        name: 'Multi-Object Resolution',
         source: 'SBX-1 / MDA',
         durationSec: 45,
         availableFromSimSec: 840,
-        description: 'Separate heavy reentry vehicles from Mylar balloon decoys or booster debris.',
+        description: 'Resolve individual radar signatures across the midcourse engagement corridor.',
         resultFeed: {
           id: 'res-decoy-discrim',
           source: 'MDA DISCRIMINATION',
@@ -868,7 +868,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'propellant-chem',
-        name: 'Propellant Chemistry Deep Scan',
+        name: 'MASINT Burn Ratio Scan',
         source: 'MASINT / SBIRS',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -1011,7 +1011,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'cyber-relay',
-        name: 'Cyber Relay Integrity Check',
+        name: 'Signal Integrity Sweep',
         source: 'DISA / CYBERCOM',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -1029,7 +1029,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'aegis-jp',
-        name: 'Ping Japan Aegis Radar',
+        name: 'Forward Radar Cross-Check',
         source: 'PACOM / JMSDF',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -1047,11 +1047,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'nsa-subcomms',
-        name: 'NSA Sub-Comms Sweep',
+        name: 'VLF / Fleet Traffic Audit',
         source: 'NSA / FLTSAT',
         durationSec: 45,
         availableFromSimSec: 1080,
-        description: 'Scan VLF/ELF channels for emergency submarine launch or abort transmissions.',
+        description: 'Review VLF/ELF traffic cadence for anomalous fleet command bursts.',
         resultFeed: {
           id: 'res-nsa-subcomms',
           source: 'NSA SUB-COMMS',
@@ -1065,7 +1065,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'boost-plume',
-        name: 'Boost Plume Spectral Analysis',
+        name: 'Plume Spectral Correlation',
         source: 'SBIRS SPECTROMETER',
         durationSec: 30,
         availableFromSimSec: 1080,
@@ -1085,11 +1085,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'micro-doppler',
-        name: 'SBX-1 Micro-Doppler Tumble Scan',
+        name: 'Kinematics & RCS Profile',
         source: 'SBX-1 X-BAND',
         durationSec: 35,
         availableFromSimSec: 1080,
-        description: 'Measure micro-Doppler modulation to identify warhead spin or tumbling booster stage.',
+        description: 'Measure micro-Doppler return modulation to characterize flight stability.',
         resultFeed: {
           id: 'res-micro-doppler',
           source: 'SBX-1 DOPPLER',
@@ -1103,7 +1103,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'space-track',
-        name: 'Space-Track Filing Cross-Check',
+        name: 'Civil / Orbital Filing Audit',
         source: '18TH SPACE DEFENSE',
         durationSec: 25,
         availableFromSimSec: 1080,
@@ -1121,11 +1121,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'decoy-discrim',
-        name: 'SBX-1 Decoy Discrimination',
+        name: 'Multi-Object Resolution',
         source: 'SBX-1 / MDA',
         durationSec: 45,
         availableFromSimSec: 720,
-        description: 'Separate heavy reentry vehicles from Mylar balloon decoys or booster debris.',
+        description: 'Resolve individual radar signatures across the midcourse engagement corridor.',
         resultFeed: {
           id: 'res-decoy-discrim',
           source: 'MDA DISCRIMINATION',
@@ -1141,7 +1141,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'propellant-chem',
-        name: 'Propellant Chemistry Deep Scan',
+        name: 'MASINT Burn Ratio Scan',
         source: 'MASINT / SBIRS',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -1376,7 +1376,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'subsea-acoustic',
-        name: 'Subsea Acoustic / Cable Fault Check',
+        name: 'Hydrophone / Trunk Audit',
         source: 'BALTIC HYDROPHONES',
         durationSec: 35,
         availableFromSimSec: 1080,
@@ -1396,7 +1396,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'gnss-correlate',
-        name: 'GNSS / Raw Radar Correlation',
+        name: 'Timing Sync Correlation',
         source: 'GOTLAND / REDZIKOWO',
         durationSec: 40,
         availableFromSimSec: 1080,
@@ -1655,7 +1655,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'al-udeid-triangulate',
-        name: 'Al Udeid Launch Triangulation',
+        name: 'Launch Origin Back-Plot',
         source: 'CAOC AL UDEID',
         durationSec: 35,
         availableFromSimSec: 1080,
@@ -1675,7 +1675,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'sigint-chain',
-        name: 'SIGINT Command-Chain Sweep',
+        name: 'Command-Net Traffic Audit',
         source: 'NSA / CENTCOM',
         durationSec: 45,
         availableFromSimSec: 1080,
@@ -1718,7 +1718,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
         source: '5TH FLEET C4I',
         durationSec: 30,
         availableFromSimSec: 1080,
-        description: 'Verify tanker distress beacon and radar correlation are not spoofed.',
+        description: 'Verify distress beacon and track correlation packet integrity.',
         resultFeed: {
           id: 'res-hormuz-cyber',
           source: '5TH FLEET C4I',
@@ -1928,7 +1928,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'pituffik-geom',
-        name: 'Pituffik (Thule) Track Geometry Check',
+        name: 'High-Latitude Track Audit',
         source: 'PITUFFIK SPACE BASE',
         durationSec: 30,
         availableFromSimSec: 720,
@@ -1948,7 +1948,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'notam-backchannel',
-        name: 'Geomagnetic / NOTAM Back-Channel Audit',
+        name: 'Advisory Queue Reconciliation',
         source: 'NORAD / STATE DEPT',
         durationSec: 35,
         availableFromSimSec: 720,
@@ -1968,7 +1968,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'boost-plume',
-        name: 'Boost Plume Spectral Analysis',
+        name: 'Plume Spectral Correlation',
         source: 'SBIRS SPECTROMETER',
         durationSec: 25,
         availableFromSimSec: 720,
@@ -2183,11 +2183,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     verificationTasks: [
       {
         id: 'kadena-clutter',
-        name: 'Kadena Aegis Clutter Discrimination',
+        name: 'Terminal Clutter Resolution',
         source: 'KADENA / AEGIS BMD',
         durationSec: 45,
         availableFromSimSec: 900,
-        description: 'Filter 12 lightweight chaff echoes to isolate real warhead Track #09-L (boosts Pk 20% → 85%).',
+        description: 'Filter airborne radar clutter across the terminal corridor (improves intercept solution).',
         resultFeed: {
           id: 'res-kadena-clutter',
           source: 'KADENA BMD LOCK',
@@ -2203,7 +2203,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
       {
         id: 'ew-attribution',
-        name: 'Electronic Signature Attribution',
+        name: 'RF Emitter Fingerprinting',
         source: 'YONAGUNI SIGINT',
         durationSec: 35,
         availableFromSimSec: 1080,
@@ -2373,7 +2373,7 @@ export const FALLBACK_TASKS: FallbackTaskDef[] = [
     name: 'Comms Noise Sweep',
     source: 'DISA / ELINT',
     durationSec: 20,
-    description: 'Scan command frequencies for carrier drop, jamming bleed, or spoofed packet chatter.',
+    description: 'Scan command frequencies for carrier drop, interference, or anomalous packet chatter.',
     transcriptNote:
       'Background comms sweep clean — baseline atmospheric noise floor, no new jamming carriers detected. Red Line prep note queued.',
   },

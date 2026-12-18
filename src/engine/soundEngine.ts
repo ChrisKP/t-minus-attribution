@@ -5,6 +5,7 @@ class SoundEngine {
   private muted = false;
   private holdOsc: OscillatorNode | null = null;
   private holdGain: GainNode | null = null;
+  private lastTickRealMs = 0;
 
   public init() {
     if (typeof window === 'undefined') return;
@@ -41,8 +42,15 @@ class SoundEngine {
   public playTick(phase: PhaseId, speed: SpeedMultiplier = 1) {
     const ctx = this.ready();
     if (!ctx) return;
+    // Real-time rate limiter so high time compression (5x / 10x) never buzzes harshly
+    const realNowMs = performance.now();
+    const minIntervalMs = speed >= 10 ? 450 : speed >= 5 ? 320 : 120;
+    if (realNowMs - this.lastTickRealMs < minIntervalMs) return;
+    this.lastTickRealMs = realNowMs;
+
     const now = ctx.currentTime;
-    const volScale = speed >= 4 ? 0.55 : speed >= 2 ? 0.78 : 1;
+    const volScale =
+      speed >= 10 ? 0.34 : speed >= 5 ? 0.48 : speed >= 4 ? 0.55 : speed >= 2 ? 0.78 : 1;
 
     const triggerClick = (offset: number, freq: number, vol: number) => {
       const scaledVol = vol * volScale;

@@ -6,6 +6,7 @@ import {
   OriginOption,
   PhaseId,
   ScenarioId,
+  SeedVariance,
   SimAction,
   SimState,
   SpeedMultiplier,
@@ -121,6 +122,24 @@ function clamp(v: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, v));
 }
 
+function deriveSeedVariance(seed: number): SeedVariance {
+  const s = Math.abs(seed * 9301 + 49297) % 233280;
+  const r = s / 233280;
+  return {
+    sensorJitterSec: Math.floor(r * 9), // 0..8s extra jitter
+    inconclusiveRoll: ((seed * 173.3) % 1 + 1) % 1,
+    deceptiveHotlineFlag: ((seed * 41.7) % 1 + 1) % 1 < 0.35,
+  };
+}
+
+function hashTaskRoll(roll: number, taskId: string): number {
+  let h = Math.round(roll * 10000);
+  for (let i = 0; i < taskId.length; i++) {
+    h = (h * 31 + taskId.charCodeAt(i)) % 10000;
+  }
+  return h / 10000;
+}
+
 export function createInitialState(
   scenarioId: ScenarioId = 'ghost-relay',
   speed: SpeedMultiplier = 1.5,
@@ -199,6 +218,8 @@ export function createInitialState(
     ],
     muted,
     runSeed: 0.42,
+    seedVariance: deriveSeedVariance(0.42),
+    missedHotlineCount: 0,
     lastTickWholeSec: startSec,
     autoDropFlashSeq: 0,
     auditResult: null,
@@ -227,6 +248,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         ...fresh,
         screen: 'playing',
         runSeed: action.seed,
+        seedVariance: deriveSeedVariance(action.seed),
       };
     }
 
@@ -290,6 +312,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       let briefWarningActive = state.briefWarningActive;
       let briefAutoDropFiredForDueSec = state.briefAutoDropFiredForDueSec;
       let missedBriefCount = state.missedBriefCount;
+      let missedHotlineCount = state.missedHotlineCount;
       let decoyDiscriminated = state.decoyDiscriminated;
       let offshoreImpactConfirmed = state.offshoreImpactConfirmed;
       let spoofRevealed = state.spoofRevealed;
@@ -437,27 +460,47 @@ export function simReducer(state: SimState, action: SimAction): SimState {
                 feeds = [...feeds];
                 feedsChanged = true;
               }
+              const inconclusive =
+                !taskDef.resultFeed.isKeyClue &&
+                hashTaskRoll(state.seedVariance.inconclusiveRoll, taskDef.id) < 0.30;
+
               if (!feeds.some((f) => f.id === taskDef.resultFeed.id)) {
-                feeds.push({
-                  ...taskDef.resultFeed,
-                  revealAtSimSec: nextSimSec,
-                  receivedAtSimSec: nextSimSec,
-                  trustState: 'TRUSTED',
-                });
+                if (inconclusive) {
+                  feeds.push({
+                    ...taskDef.resultFeed,
+                    title: `${taskDef.name.toUpperCase()} — INCONCLUSIVE`,
+                    readout:
+                      'INCONCLUSIVE: Partial signal drop / elevated noise floor prevented clean classification. Cross-check with a secondary sensor channel or diplomatic hotline.',
+                    confidence: 'UNVERIFIED',
+                    revealAtSimSec: nextSimSec,
+                    receivedAtSimSec: nextSimSec,
+                    trustState: 'UNREVIEWED',
+                  });
+                } else {
+                  feeds.push({
+                    ...taskDef.resultFeed,
+                    revealAtSimSec: nextSimSec,
+                    receivedAtSimSec: nextSimSec,
+                    trustState: 'TRUSTED',
+                  });
+                }
               }
-              if (taskDef.unlocksDecoyDiscrimination) decoyDiscriminated = true;
-              if (taskDef.shiftsOffshoreImpact) offshoreImpactConfirmed = true;
-              if (taskDef.revealsSpoof) spoofRevealed = true;
-              if (taskDef.revealsRogueSub) rogueSubRevealed = true;
-              if (taskDef.revealsStateAPropellant) stateAPropellantRevealed = true;
+
+              if (!inconclusive) {
+                if (taskDef.unlocksDecoyDiscrimination) decoyDiscriminated = true;
+                if (taskDef.shiftsOffshoreImpact) offshoreImpactConfirmed = true;
+                if (taskDef.revealsSpoof) spoofRevealed = true;
+                if (taskDef.revealsRogueSub) rogueSubRevealed = true;
+                if (taskDef.revealsStateAPropellant) stateAPropellantRevealed = true;
+              }
 
               pushLog(
                 makeTranscriptEntry(
                   nextSimSec,
                   'SYSTEM',
                   `TASK COMPLETE: ${taskDef.source}`,
-                  taskDef.resultFeed.title,
-                  'cyan'
+                  inconclusive ? 'INCONCLUSIVE — CROSS-CHECK REQUIRED' : taskDef.resultFeed.title,
+                  inconclusive ? 'amber' : 'cyan'
                 )
               );
               pushLog(
@@ -465,11 +508,19 @@ export function simReducer(state: SimState, action: SimAction): SimState {
                   nextSimSec,
                   'ADVISOR',
                   'WATCH OFFICER',
-                  taskDef.advisorComment,
-                  taskDef.resultFeed.isKeyClue ? 'amber' : 'neutral'
+                  inconclusive
+                    ? `Noise floor washed out ${taskDef.name}. Do not rely on it alone — corroborate with another source or re-verify.`
+                    : taskDef.advisorComment,
+                  inconclusive || taskDef.resultFeed.isKeyClue ? 'amber' : 'neutral'
                 )
               );
-              pushEvent(nextSimSec, `Verified ${taskDef.name}: ${taskDef.resultFeed.title}`, 'INTEL');
+              pushEvent(
+                nextSimSec,
+                inconclusive
+                  ? `Ran ${taskDef.name}: INCONCLUSIVE (noise/SNR drop).`
+                  : `Verified ${taskDef.name}: ${taskDef.resultFeed.title}`,
+                'INTEL'
+              );
             }
           }
         } else {
@@ -536,6 +587,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       if (activeHotline && activeHotline.status === 'ringing') {
         const nextRing = activeHotline.ringRemainingSec - action.deltaSimSec;
         if (nextRing <= 0) {
+          missedHotlineCount += 1;
           adversaryEscalation = clamp(
             adversaryEscalation + activeHotline.def.missedEscalationDelta
           );
@@ -637,6 +689,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         briefWarningActive,
         briefAutoDropFiredForDueSec,
         missedBriefCount,
+        missedHotlineCount,
         principalTrust,
         adversaryEscalation,
         gmdStatus,
@@ -738,6 +791,9 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       if (state.completedTaskIds.includes(action.taskId)) return state;
       if (state.simRemainingSec > taskDef.availableFromSimSec) return state;
 
+      const jitteredDuration =
+        taskDef.durationSec + state.seedVariance.sensorJitterSec;
+
       const nextSlots: [ActiveSlot | null, ActiveSlot | null] = [
         state.slots[0],
         state.slots[1],
@@ -746,7 +802,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         taskId: taskDef.id,
         taskName: taskDef.name,
         source: taskDef.source,
-        totalDurationSec: taskDef.durationSec,
+        totalDurationSec: jitteredDuration,
         elapsedSimSec: 0,
         mode: 'initial',
       };
@@ -760,7 +816,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
             state.simRemainingSec,
             'SYSTEM',
             `CHANNEL ${action.slotIndex + 1}`,
-            `Tasked ${taskDef.name} (${taskDef.durationSec}s).`,
+            `Tasked ${taskDef.name} (${jitteredDuration}s).`,
             'cyan'
           ),
         ],
@@ -820,13 +876,20 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       const stance = state.activeHotline.def.stances.find((s) => s.id === action.stanceId);
       if (!stance) return state;
 
+      const deceptiveShift =
+        state.seedVariance.deceptiveHotlineFlag && stance.tone === 'press';
+      const escDelta = stance.escalationDelta + (deceptiveShift ? 5 : 0);
+      const responseText = deceptiveShift
+        ? `${stance.responseText} [WATCH NOTE: Voice/tone sounded evasive or scripted — verify independently.]`
+        : stance.responseText;
+
       return {
         ...state,
         activeHotline: {
           ...state.activeHotline,
           selectedStance: stance,
         },
-        adversaryEscalation: clamp(state.adversaryEscalation + stance.escalationDelta),
+        adversaryEscalation: clamp(state.adversaryEscalation + escDelta),
         principalTrust: clamp(state.principalTrust + stance.trustDelta),
         transcript: [
           ...state.transcript,
@@ -834,8 +897,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
             state.simRemainingSec,
             'HOTLINE',
             state.activeHotline.def.caller,
-            stance.responseText,
-            stance.escalationDelta >= 15 ? 'crimson' : stance.escalationDelta < 0 ? 'cyan' : 'amber'
+            responseText,
+            escDelta >= 15 ? 'crimson' : escDelta < 0 ? 'cyan' : 'amber'
           ),
         ],
         playerEvents: [
@@ -888,11 +951,12 @@ export function simReducer(state: SimState, action: SimAction): SimState {
           ? 'Understood. Standing by to confirm quiet resolution. Do not lose eyes on the raw radar feed.'
           : 'Watch Commander, are you certain?! SBX-1 says that warhead is real — I am holding launch authority only on your word.';
       } else if (assessment === 'Unverified Track') {
-        trustDelta = state.phase >= 4 ? -12 : 4;
-        reaction =
-          state.phase >= 4
-            ? 'Unverified at this late hour?! You are paralyzing my decision cycle — give me a firm call!'
-            : 'Copy. Maintaining high alert pending your next sensor update.';
+        const lateHedge = state.phase >= 4;
+        trustDelta = lateHedge ? -16 : 2;
+        escalationDelta = lateHedge ? 12 : 0;
+        reaction = lateHedge
+          ? 'Unverified at this late hour?! You are paralyzing my decision cycle — give me a firm call NOW!'
+          : 'Copy. Maintaining high alert pending your next sensor update.';
       } else {
         escalationDelta = 10;
         trustDelta = 6;

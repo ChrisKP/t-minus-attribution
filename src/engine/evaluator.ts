@@ -452,6 +452,30 @@ export function evaluateRun(state: SimState): AuditResult {
 
   const truthTimeline: TimelineFact[] = scenario.groundTruthTimeline;
 
+  // Compound / edge-case outcome notes
+  const compoundNotes: string[] = [];
+  const trackCorrect =
+    (scenario.isRealWarhead && lastBrief?.assessment === 'Confirmed Launch') ||
+    (!scenario.isRealWarhead && lastBrief?.assessment === 'False Alarm');
+  const originCorrect = lastBrief?.origin === scenario.trueOrigin;
+
+  if (lastBrief && trackCorrect && !originCorrect && lastBrief.origin !== 'Unknown') {
+    compoundNotes.push(
+      `COMPOUND OUTCOME: Track classification (${lastBrief.assessment}) was accurate, but origin attribution (${lastBrief.origin}) conflicted with ground truth (${scenario.trueOrigin}).`
+    );
+  }
+  if (survived && state.missedHotlineCount > 0) {
+    compoundNotes.push(
+      `DIPLOMATIC FALLOUT: Tactical outcome was contained, but ${state.missedHotlineCount} unanswered hotline${state.missedHotlineCount > 1 ? 's' : ''} strained bilateral deconfliction trust.`
+    );
+  }
+  if (lastBrief?.assessment === 'Unverified Track') {
+    compoundNotes.push(
+      'HEDGED BRIEF: Closing with "Unverified Track" degraded White House confidence during final attribution.'
+    );
+  }
+  const compoundNote = compoundNotes.length > 0 ? compoundNotes.join(' ') : undefined;
+
   const baseResult: AuditResult = {
     scenarioId: state.scenarioId,
     codename: scenario.codename,
@@ -462,6 +486,7 @@ export function evaluateRun(state: SimState): AuditResult {
     geopoliticalFallout,
     groundTruthSummary: scenario.groundTruthSummary,
     optimalSummary: scenario.optimalSummary,
+    compoundNote,
     turningPoint,
     playerTimeline,
     truthTimeline,

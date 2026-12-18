@@ -123,6 +123,16 @@ export function generateDebriefArtifacts(
     );
   }
 
+  if (state.missedHotlineCount > 0) {
+    opsNotes.push(
+      `COMMS FALLOUT: ${state.missedHotlineCount} diplomatic hotline${state.missedHotlineCount > 1 ? 's' : ''} went unanswered, creating secondary bilateral friction.`
+    );
+  }
+
+  if (outcome.compoundNote) {
+    opsNotes.push(outcome.compoundNote);
+  }
+
   const p2 = `Operational Review: ${opsNotes.join(' ')}`;
 
   const p3 =
