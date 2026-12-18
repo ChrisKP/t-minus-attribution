@@ -22,6 +22,12 @@ body,
   color: #E2E8F0;
   font-family: var(--font-sans);
   min-height: 100%;
+  overscroll-behavior-y: none;
+}
+
+.contain-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tabular-nums {
@@ -147,6 +153,11 @@ body,
 }
 
 /* Thin dark scrollbars for cockpit panels */
+.bunker-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .bunker-scroll::-webkit-scrollbar {
   width: 5px;
   height: 5px;

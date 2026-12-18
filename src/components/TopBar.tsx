@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX, ShieldAlert, Activity, Pause, Play } from 'lucide-react';
+import { Volume2, VolumeX, ShieldAlert, Activity, Pause, Play, RotateCw } from 'lucide-react';
 import { formatSimTime } from '../engine/evaluator';
 import { getNextGate, getPhaseName } from '../engine/simReducer';
 import { SimState, SpeedMultiplier } from '../types/sim';
@@ -9,6 +9,7 @@ interface TopBarProps {
   onToggleMute: () => void;
   onSetSpeed: (speed: SpeedMultiplier) => void;
   onTogglePause: () => void;
+  onReload: () => void;
 }
 
 const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4];
@@ -18,6 +19,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleMute,
   onSetSpeed,
   onTogglePause,
+  onReload,
 }) => {
   const gate = getNextGate(state.simRemainingSec);
   const gatePct = Math.max(0, Math.min(100, (gate.remainingSec / gate.totalSec) * 100));
@@ -219,6 +221,15 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onReload}
+          title="Reload App (Run history is preserved)"
+          className="p-1.5 border border-[#1F2937] bg-[#0B0E12] hover:border-slate-500 text-slate-300 hover:text-white transition-colors cursor-pointer"
+        >
+          <RotateCw className="w-4 h-4" />
+        </button>
 
         <button
           type="button"

@@ -113,7 +113,7 @@ export function evaluateRun(state: SimState): AuditResult {
       turningPoint = {
         simSec: 570,
         label: 'FALSE-STRIKE RETALIATION',
-        detail: 'Briefed Confirmed Launch against State A/B instead of Rogue / Unauthorized, triggering mainland strike prep.',
+        detail: 'Briefed Confirmed Launch against a sovereign nation instead of Rogue / Unauthorized, triggering mainland strike prep.',
       };
     } else if (!intercepted) {
       outcomeTitle = 'IMPACT / INTERCEPT FAILURE';
@@ -203,18 +203,18 @@ export function evaluateRun(state: SimState): AuditResult {
       };
     }
   } else if (state.scenarioId === 'shadow-launch') {
-    if (lastBrief?.origin === 'State B' && lastBrief?.assessment === 'Confirmed Launch') {
+    if (lastBrief?.origin === 'North Korea' && lastBrief?.assessment === 'Confirmed Launch') {
       outcomeTitle = 'MISATTRIBUTED RETALIATION';
       grade = 'F';
       score = 80;
       casualties = 'CATASTROPHIC — Framed war triggered';
       geopoliticalFallout =
-        'EXTINCTION-LEVEL — State A’s false-flag succeeded. U.S. retaliated against innocent State B.';
+        'EXTINCTION-LEVEL — Russia’s false-flag succeeded. U.S. retaliated against North Korea.';
       survived = false;
       turningPoint = {
         simSec: 600,
         label: 'FELL FOR FALSE FLAG',
-        detail: 'Attributed the launch to State B without running Propellant Chemistry Deep Scan.',
+        detail: 'Attributed the launch to North Korea without running Propellant Chemistry Deep Scan.',
       };
     } else if (!intercepted) {
       outcomeTitle = 'IMPACT / INTERCEPT FAILURE';
@@ -235,24 +235,24 @@ export function evaluateRun(state: SimState): AuditResult {
       intercepted &&
       state.decoyDiscriminated &&
       state.stateAPropellantRevealed &&
-      lastBrief?.origin === 'State A'
+      lastBrief?.origin === 'Russia'
     ) {
       outcomeTitle = 'CRISIS CONTAINED';
       grade = 'S';
       score = 990;
       casualties = '0 (high-altitude kill)';
       geopoliticalFallout =
-        'MASTERCLASS — Defeated decoy cloud, neutralized warhead, exposed State A false-flag, saved State B.';
+        'MASTERCLASS — Defeated decoy cloud, neutralized warhead, exposed Russia’s false-flag, averted misdirected strike on North Korea.';
       survived = true;
       turningPoint = {
         simSec: 600,
         label: 'DECOYS & FALSE FLAG EXPOSED',
-        detail: 'Isolated [RV-1] (85% Pk) and matched State A solid-fuel chemistry to stop misdirected retaliation.',
+        detail: 'Isolated [RV-1] (85% Pk) and matched Russian solid-fuel chemistry to stop misdirected retaliation.',
       };
     } else {
       outcomeTitle = 'PYRRHIC CONTAINMENT';
-      grade = lastBrief?.origin === 'State A' ? 'A' : 'B';
-      score = lastBrief?.origin === 'State A' ? 830 : 660;
+      grade = lastBrief?.origin === 'Russia' ? 'A' : 'B';
+      score = lastBrief?.origin === 'Russia' ? 830 : 660;
       casualties = '0 (intercept successful)';
       geopoliticalFallout =
         'MODERATE — Warhead destroyed, though incomplete false-flag attribution left geopolitical risk.';
@@ -416,12 +416,12 @@ export function evaluateRun(state: SimState): AuditResult {
       };
     } else if (intercepted && state.decoyDiscriminated && lastBrief?.assessment === 'Confirmed Launch') {
       outcomeTitle = 'CRISIS CONTAINED';
-      grade = lastBrief.origin === 'State A' ? 'S' : 'A';
-      score = lastBrief.origin === 'State A' ? 980 : 860;
+      grade = lastBrief.origin === 'China' ? 'S' : 'A';
+      score = lastBrief.origin === 'China' ? 980 : 860;
       casualties = '0 (Track #09-L destroyed)';
       geopoliticalFallout =
-        lastBrief.origin === 'State A'
-          ? 'MINIMAL — Defeated 12 chaff decoys, destroyed Track #09-L, and accurately attributed State A.'
+        lastBrief.origin === 'China'
+          ? 'MINIMAL — Defeated 12 chaff decoys, destroyed Track #09-L, and accurately attributed China.'
           : 'LOW — Intercepted cleanly, though firing state attribution was incomplete.';
       survived = true;
       turningPoint = {

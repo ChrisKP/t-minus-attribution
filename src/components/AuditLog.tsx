@@ -42,7 +42,7 @@ export const AuditLog: React.FC<AuditLogProps> = ({
     : 'border-red-500/70 bg-red-950/30 text-red-200';
 
   return (
-    <div className="min-h-screen w-full bg-[#080A0C] text-slate-100 p-4 sm:p-6 overflow-y-auto">
+    <div className="contain-scroll h-[100dvh] w-full bg-[#080A0C] text-slate-100 p-4 sm:p-6 overflow-y-auto">
       <div className="max-w-5xl mx-auto space-y-5">
         {/* Top Banner */}
         <header className={`border p-5 ${bannerStyle}`}>

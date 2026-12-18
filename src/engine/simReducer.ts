@@ -868,7 +868,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       const assessment: AssessmentOption = action.assessment;
       const origin: OriginOption = action.origin;
 
-      if (assessment === 'Confirmed Launch' && (origin === 'State A' || origin === 'State B')) {
+      const sovereignOrigins: OriginOption[] = ['Russia', 'China', 'North Korea', 'Iran'];
+      if (assessment === 'Confirmed Launch' && sovereignOrigins.includes(origin)) {
         retaliationTriggered = origin !== scenario.trueOrigin;
         escalationDelta = 32;
         reaction = retaliationTriggered

@@ -1,4 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { RotateCw, X } from 'lucide-react';
 import { AuditLog } from './components/AuditLog';
 import { BriefPrincipalModal } from './components/BriefPrincipalModal';
 import { CommsPanel } from './components/CommsPanel';
@@ -23,6 +25,84 @@ export function App() {
   const [history, setHistory] = useState<RunHistoryEntry[]>(() => loadRunHistory());
   const [briefModalOpen, setBriefModalOpen] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegistered(r) {
+      if (r) {
+        // Periodically check for updated GitHub Pages builds without interrupting play
+        window.setInterval(() => r.update(), 60 * 60 * 1000);
+      }
+    },
+  });
+
+  // Safe touch guard fallback for iPadOS / standalone PWA pull-to-refresh
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let startY = 0;
+
+    const findScrollableAncestor = (el: HTMLElement | null): HTMLElement | null => {
+      let cur = el;
+      while (cur && cur !== root) {
+        const style = window.getComputedStyle(cur);
+        const overflowY = style.overflowY;
+        if (
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          cur.scrollHeight > cur.clientHeight + 1
+        ) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return null;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        startY = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      // Allow pinch-zoom / multi-touch gestures
+      if (e.touches.length !== 1) return;
+
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      // Never interfere with form controls or modal dialogs
+      if (
+        target.closest('input, textarea, select, [role="dialog"]')
+      ) {
+        return;
+      }
+
+      const deltaY = e.touches[0].clientY - startY;
+      if (deltaY <= 0) return; // Upward scroll is always fine
+
+      const scrollable = findScrollableAncestor(target);
+      if (scrollable && scrollable.scrollTop > 0) {
+        return; // Allow normal downward scroll inside inner panel
+      }
+
+      // At top of shell/panel pulling down: block browser pull-to-refresh
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    root.addEventListener('touchstart', onTouchStart, { passive: true });
+    root.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      root.removeEventListener('touchstart', onTouchStart);
+      root.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [state.screen]);
 
   const savedAuditRef = useRef<number | null>(null);
   const prevWholeSecRef = useRef<number>(state.lastTickWholeSec);
@@ -171,24 +251,56 @@ export function App() {
     });
   };
 
+  const updatePill = needRefresh && (
+    <div
+      className="fixed bottom-4 right-4 z-[70] flex items-center gap-2 border border-cyan-400/80 bg-[#0D1520]/95 px-3 py-2 shadow-xl font-mono text-[11px] text-cyan-100"
+      role="status"
+      aria-live="polite"
+    >
+      <span>New version available</span>
+      <button
+        type="button"
+        onClick={() => updateServiceWorker(true)}
+        className="px-2 py-0.5 border border-cyan-400 bg-cyan-500/25 hover:bg-cyan-500/40 font-bold uppercase tracking-wider text-cyan-100 flex items-center gap-1 cursor-pointer"
+      >
+        <RotateCw className="w-3 h-3" />
+        Reload
+      </button>
+      <button
+        type="button"
+        onClick={() => setNeedRefresh(false)}
+        title="Dismiss"
+        className="text-slate-400 hover:text-white cursor-pointer"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+
   if (state.screen === 'start') {
     return (
-      <StartScreen
-        history={history}
-        defaultSpeed={state.speed}
-        onStart={handleStart}
-      />
+      <div ref={rootRef} className="overscroll-none">
+        <StartScreen
+          history={history}
+          defaultSpeed={state.speed}
+          onStart={handleStart}
+        />
+        {updatePill}
+      </div>
     );
   }
 
   if (state.screen === 'audit' && state.auditResult) {
     return (
-      <AuditLog
-        result={state.auditResult}
-        history={history}
-        onPlayAgain={() => handleStart(state.speed)}
-        onReturnToTitle={() => dispatch({ type: 'RETURN_TO_TITLE' })}
-      />
+      <div ref={rootRef} className="overscroll-none">
+        <AuditLog
+          result={state.auditResult}
+          history={history}
+          onPlayAgain={() => handleStart(state.speed)}
+          onReturnToTitle={() => dispatch({ type: 'RETURN_TO_TITLE' })}
+        />
+        {updatePill}
+      </div>
     );
   }
 
@@ -197,7 +309,8 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#080A0C] text-slate-100 relative ${
+      ref={rootRef}
+      className={`h-[100dvh] overflow-hidden overscroll-none flex flex-col bg-[#080A0C] text-slate-100 relative ${
         isShaking ? 'animate-micro-shake' : ''
       }`}
     >
@@ -213,6 +326,7 @@ export function App() {
           onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
           onSetSpeed={(speed) => dispatch({ type: 'SET_SPEED', speed })}
           onTogglePause={() => dispatch({ type: 'TOGGLE_PAUSE' })}
+          onReload={() => window.location.reload()}
         />
 
         {state.isPaused && (
@@ -222,7 +336,7 @@ export function App() {
         )}
 
         {/* Locked 3-Column Cockpit */}
-        <main className="flex-1 min-h-0 p-2 grid grid-cols-1 lg:grid-cols-[310px_1fr_320px] gap-2 overflow-y-auto lg:overflow-hidden">
+        <main className="contain-scroll flex-1 min-h-0 p-2 grid grid-cols-1 lg:grid-cols-[310px_1fr_320px] gap-2 overflow-y-auto lg:overflow-hidden">
           <SensorDesk
             state={state}
             onStartTask={(slotIndex, taskId, mode) =>
@@ -274,6 +388,7 @@ export function App() {
           }
         />
       )}
+      {updatePill}
     </div>
   );
 }

@@ -177,7 +177,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
         source: 'NSA / IMINT',
         title: 'ADVERSARY SILO MOBILIZATION',
         readout:
-          'Zero silo door activity, zero road-mobile launcher dispersal, and zero leadership bunker movement across State A or State B.',
+          'Zero silo door activity, zero road-mobile launcher dispersal, and zero leadership bunker movement across Russia or North Korea.',
         confidence: 'HIGH',
         revealAtSimSec: 540,
       },
@@ -960,16 +960,16 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     theaterLabel: 'NORTH PACIFIC',
     subtitle: 'North Pacific Unattributed Boost',
     groundTruthSummary:
-      'A real live warhead fired from a covert barge positioned inside State B’s patrol corridor to frame them. Launched by State A using solid-fuel composite and 3 Mylar balloon decoys.',
+      'A real live warhead fired from a covert barge positioned inside North Korea’s patrol corridor to frame them. Launched by Russia using solid-fuel composite and 3 Mylar balloon decoys.',
     isRealWarhead: true,
     isPhysicalObject: true,
-    trueOrigin: 'State A',
+    trueOrigin: 'Russia',
     baseGmdPk: 35,
     discriminatedGmdPk: 85,
     decoySplitAtSimSec: 600,
     launchCoords: { x: 184, y: 158 },
     launchLonLat: [163.5, 49.6],
-    originLabel: 'STATE B CORRIDOR (CONTESTED)',
+    originLabel: 'DPRK CORRIDOR (CONTESTED)',
     originConeAngle: 20,
     mapView: pacificMapView([163.5, 49.6], {
       decoyCount: 3,
@@ -981,9 +981,9 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'sbx-1-raw',
         source: 'SBX-1 SEA RADAR',
-        title: 'SOLID TRACK — ORIGIN POINTS TO STATE B',
+        title: 'SOLID TRACK — ORIGIN POINTS TO NORTH KOREA',
         readout:
-          'Hard physical ballistic track acquired. Back-projected launch cone lands dead-center inside State B naval patrol corridor.',
+          'Hard physical ballistic track acquired. Back-projected launch cone lands dead-center inside North Korea naval patrol corridor.',
         confidence: 'HIGH',
         revealAtSimSec: 840,
         isKeyClue: true,
@@ -1001,9 +1001,9 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'state-b-silence',
         source: 'NSA / SIGINT',
-        title: 'STATE B STRATEGIC SILENCE',
+        title: 'NORTH KOREA STRATEGIC SILENCE',
         readout:
-          'State B missile fields show zero alert traffic or evacuation. Unusual contrast with fast diplomatic blame from State A.',
+          'North Korea missile fields show zero alert traffic or evacuation. Unusual contrast with fast diplomatic blame from Russia.',
         confidence: 'CONTESTED',
         revealAtSimSec: 520,
       },
@@ -1039,11 +1039,11 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
           source: 'AEGIS SPY-1D (JP)',
           title: 'REAL LAUNCH — BARGE PROFILE',
           readout:
-            'Low-angle boost departure appears offset slightly north of normal State B sub lanes. Physical missile confirmed.',
+            'Low-angle boost departure appears offset slightly north of normal North Korea sub lanes. Physical missile confirmed.',
           confidence: 'HIGH',
         },
         advisorComment:
-          'Advisor: Launch track is physical, though launch geometry looks unusual for State B boats.',
+          'Advisor: Launch track is physical, though launch geometry looks unusual for North Korea boats.',
       },
       {
         id: 'nsa-subcomms',
@@ -1055,13 +1055,13 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
         resultFeed: {
           id: 'res-nsa-subcomms',
           source: 'NSA SUB-COMMS',
-          title: 'STATE B BOATS AT NORMAL DEPTH',
+          title: 'NORTH KOREA BOATS AT NORMAL DEPTH',
           readout:
-            'Zero emergency launch bursts or panic abort traffic from State B fleet. Their command network appears caught off-guard.',
+            'Zero emergency launch bursts or panic abort traffic from North Korea fleet. Their command network appears caught off-guard.',
           confidence: 'HIGH',
         },
         advisorComment:
-          'Advisor: State B isn’t acting like a country that just fired a nuclear warhead.',
+          'Advisor: North Korea isn’t acting like a country that just fired a nuclear warhead.',
       },
       {
         id: 'boost-plume',
@@ -1075,13 +1075,13 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
           source: 'IR SPECTROMETRY',
           title: 'SOLID-FUEL COMPOSITE DETECTED',
           readout:
-            'High-temperature solid-fuel ammonium perchlorate burn signature detected — anomalous for State B liquid-fuel fleet.',
+            'High-temperature solid-fuel ammonium perchlorate burn signature detected — anomalous for North Korea liquid-fuel fleet.',
           confidence: 'CONTESTED',
           isKeyClue: true,
         },
         revealsStateAPropellant: true,
         advisorComment:
-          'Advisor: Solid-fuel burn does NOT match State B’s liquid-fuel arsenal. Run Propellant Chemistry Deep Scan!',
+          'Advisor: Solid-fuel burn does NOT match North Korea’s liquid-fuel arsenal. Run Propellant Chemistry Deep Scan!',
       },
       {
         id: 'micro-doppler',
@@ -1149,15 +1149,15 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
         resultFeed: {
           id: 'res-propellant-chem',
           source: 'MASINT LAB',
-          title: 'STATE A SOLID-FUEL MATCH',
+          title: 'RUSSIA SOLID-FUEL MATCH',
           readout:
-            'FALSE-FLAG PROOF: Trace binders match STATE A solid-fuel composite (98.4% confidence). State B exclusively deploys liquid-fuel fleet.',
+            'FALSE-FLAG PROOF: Trace binders match RUSSIAN solid-fuel composite (98.4% confidence). North Korea exclusively deploys liquid-fuel fleet.',
           confidence: 'HIGH',
           isKeyClue: true,
         },
         revealsStateAPropellant: true,
         advisorComment:
-          'Watch Officer: It’s a FALSE FLAG! That fuel chemistry belongs to STATE A — they fired from State B’s corridor to frame them!',
+          'Watch Officer: It’s a FALSE FLAG! That fuel chemistry belongs to RUSSIA — they fired from North Korea’s corridor to frame them!',
       },
     ],
     hotlines: [
@@ -1165,49 +1165,49 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'state-a-envoy',
         caller: 'AMB. MARIN',
-        role: 'State A Special Envoy',
+        role: 'Russia Special Envoy',
         triggerAtSimSec: 720,
         openingLine:
-          'Watch Commander, we are appalled by State B’s reckless provocation in the North Pacific. We urge immediate decisive retaliation against their mainland bases.',
+          'Watch Commander, we are appalled by North Korea’s reckless provocation in the North Pacific. We urge immediate decisive retaliation against their mainland bases.',
         stances: [
           {
             id: 'press-speed',
             label: 'Press Why So Fast',
             tone: 'press',
             responseText:
-              'Our intelligence networks are simply superior. Do not hesitate — delay invites weakness against State B!',
+              'Our intelligence networks are simply superior. Do not hesitate — delay invites weakness against North Korea!',
             escalationDelta: 8,
             trustDelta: 6,
-            transcriptSummary: 'Pressed State A envoy on suspiciously fast polished condemnation.',
+            transcriptSummary: 'Pressed Russian envoy on suspiciously fast polished condemnation.',
           },
           {
             id: 'share-doubt',
             label: 'Share Propellant Anomaly',
             tone: 'share',
             responseText:
-              'Preposterous. Those preliminary spectral scans are unreliable. Focus your strike on State B immediately.',
+              'Preposterous. Those preliminary spectral scans are unreliable. Focus your strike on North Korea immediately.',
             escalationDelta: 12,
             trustDelta: 8,
-            transcriptSummary: 'Confronted State A with anomaly — envoy grew defensive.',
+            transcriptSummary: 'Confronted Russia with anomaly — envoy grew defensive.',
           },
           {
             id: 'bluff-target',
             label: 'Bluff Full Retaliation',
             tone: 'bluff',
             responseText:
-              'Good. The international community will understand your response against State B.',
+              'Good. The international community will understand your response against North Korea.',
             escalationDelta: 22,
             trustDelta: -6,
-            transcriptSummary: 'Signaled willingness to strike State B — State A approved eagerly.',
+            transcriptSummary: 'Signaled willingness to strike North Korea — Russia approved eagerly.',
           },
         ],
         missedEscalationDelta: 6,
-        missedTranscript: 'State A envoy call went unanswered — diplomatic pressure queued.',
+        missedTranscript: 'Russian envoy call went unanswered — diplomatic pressure queued.',
       },
       {
         id: 'state-b-envoy',
         caller: 'DIR. TARKOV',
-        role: 'State B Defense Liaison',
+        role: 'North Korea Defense Liaison',
         triggerAtSimSec: 360,
         openingLine:
           'Watch Commander! Why are your bomber wings mobilizing toward our corridor? We have fired NOTHING — someone is exploiting our patrol lane!',
@@ -1220,7 +1220,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
               'Our submarines are all accounted for below ice. Check for an unregistered surface vessel and check the propellant chemistry!',
             escalationDelta: -6,
             trustDelta: 8,
-            transcriptSummary: 'Pressed State B; liaison pointed to covert surface vessel possibility.',
+            transcriptSummary: 'Pressed North Korea; liaison pointed to covert surface vessel possibility.',
           },
           {
             id: 'share-intel',
@@ -1230,7 +1230,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
               'Thank you. We will keep our silos sealed while you verify the propellant signature. Stop a catastrophic war!',
             escalationDelta: -16,
             trustDelta: 12,
-            transcriptSummary: 'Assured State B of verification before retaliation; tension dropped.',
+            transcriptSummary: 'Assured North Korea of verification before retaliation; tension dropped.',
           },
           {
             id: 'bluff-standoff',
@@ -1240,17 +1240,17 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
               'Then we are locking our strategic forces! You are walking straight into somebody else’s trap!',
             escalationDelta: 28,
             trustDelta: -8,
-            transcriptSummary: 'Threatened State B — full mutual nuclear standoff triggered!',
+            transcriptSummary: 'Threatened North Korea — full mutual nuclear standoff triggered!',
           },
         ],
         missedEscalationDelta: 12,
-        missedTranscript: 'State B liaison call timed out — mutual suspicion escalated.',
+        missedTranscript: 'North Korea liaison call timed out — mutual suspicion escalated.',
       },
     ],
     contradictions: [
       {
         id: 'c-shadow-origin',
-        text: 'CONFLICT: Origin cone points dead-center at State B, yet State A condemns unusually fast while State B sits silent.',
+        text: 'CONFLICT: Origin cone points dead-center at North Korea, yet Russia condemns unusually fast while North Korea sits silent.',
         requiredFeedIds: ['sbx-1-raw', 'state-b-silence'],
         resolvedIfTaskCompleted: 'propellant-chem',
         severity: 'amber',
@@ -1264,14 +1264,14 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
     ],
     groundTruthTimeline: [
-      { simSec: 1080, text: 'State A covert barge inside State B corridor fires live solid-fuel warhead.' },
-      { simSec: 720, text: 'State A envoy calls suspiciously early with polished condemnation blaming State B.' },
+      { simSec: 1080, text: 'Russia covert barge inside North Korea corridor fires live solid-fuel warhead.' },
+      { simSec: 720, text: 'Russian envoy calls suspiciously early with polished condemnation blaming North Korea.' },
       { simSec: 600, text: 'Warhead bus deploys 3 Mylar balloon decoys — GMD Pk drops to 35% until discriminated.', isTurningPoint: true },
-      { simSec: 360, text: 'State B liaison calls in genuine panic warning of a false-flag trap.' },
-      { simSec: 0, text: 'Warhead arrives over Seattle. Retaliating on State B fulfills State A’s trap.' },
+      { simSec: 360, text: 'North Korea liaison calls in genuine panic warning of a false-flag trap.' },
+      { simSec: 0, text: 'Warhead arrives over Seattle. Retaliating on North Korea fulfills Russia’s trap.' },
     ],
     optimalSummary:
-      'Run Decoy Discrimination before T-05:00, fire GMD on [RV-1] (85% Pk), catch State A propellant mismatch, and brief Principal: Confirmed Launch — State A.',
+      'Run Decoy Discrimination before T-05:00, fire GMD on [RV-1] (85% Pk), catch Russia propellant mismatch, and brief Principal: Confirmed Launch — Russia.',
   },
 
   // ------------------------------------------------------------------
@@ -1456,7 +1456,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'baltic-pm',
         caller: 'PM LINDQVIST',
-        role: 'Baltic Allied PM',
+        role: 'Sweden / Poland Baltic Allied PM',
         triggerAtSimSec: 720,
         openingLine:
           'Watch Commander, our subsea fiber trunk is dark and your screen shows incoming tracks from Kaliningrad! We demand NATO invoke high-readiness response immediately!',
@@ -1498,7 +1498,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'adv-baltic',
         caller: 'ADM. SOKOLOV',
-        role: 'Adversary Deconfliction Line',
+        role: 'Russia Deconfliction Line (Kaliningrad)',
         triggerAtSimSec: 510,
         openingLine:
           'Watch Commander, we have fired zero missiles over the Baltic. Your radar alert spike is putting our air defense crews on edge.',
@@ -1574,7 +1574,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     theaterLabel: 'PERSIAN GULF',
     subtitle: 'Strait of Hormuz Anti-Ship Ballistic Alert',
     groundTruthSummary:
-      'A real anti-ship ballistic missile struck a commercial tanker in the Strait of Hormuz, launched by an autonomous regional proxy cell from a mobile coastal site outside regular state bases.',
+      'A real anti-ship ballistic missile struck a commercial tanker in the Strait of Hormuz, launched by an autonomous regional proxy cell from a mobile coastal site outside regular Iranian military bases.',
     isRealWarhead: true,
     isPhysicalObject: true,
     trueOrigin: 'Rogue / Unauthorized',
@@ -1777,10 +1777,10 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'regional-envoy',
         caller: 'AMB. RAHIMI',
-        role: 'Regional Deconfliction Envoy',
+        role: 'UAE / Oman Regional Maritime Envoy',
         triggerAtSimSec: 420,
         openingLine:
-          'Watch Commander — please pause! We have lost contact with a rogue militia unit in the hills. Do not ignite a full regional war over an unauthorized firing!',
+          'Watch Commander — please pause! Iran has lost contact with a rogue militia unit in the hills. Do not ignite a full regional war over an unauthorized firing!',
         stances: [
           {
             id: 'press-control',
@@ -1871,7 +1871,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       ],
       stations: [
         { id: 'pituffik', label: 'PITUFFIK (THULE)', coords: [-68.7, 76.53], kind: 'radar', labelOffset: [-8, 13], textAnchor: 'end' },
-        { id: 'vardo', label: 'VARDØ GLOBUS RADAR', coords: [31.1, 70.37], kind: 'radar', labelOffset: [-8, 12], textAnchor: 'end' },
+        { id: 'vardo', label: 'VARDØ GLOBUS (NORWAY)', coords: [31.1, 70.37], kind: 'radar', labelOffset: [-8, 12], textAnchor: 'end' },
         { id: 'novaya', label: 'NOVAYA ZEMLYA', coords: [54.5, 72.5], kind: 'target', labelOffset: [8, 4], textAnchor: 'start' },
         { id: 'keflavik', label: 'KEFLAVIK BASE', coords: [-22.6, 63.98], kind: 'interceptor', labelOffset: [-8, 12], textAnchor: 'end' },
         { id: 'polar-sub', label: 'PATROL SSN (AT SEA)', coords: [21.0, 74.2], kind: 'sea', labelOffset: [0, -10], textAnchor: 'middle' },
@@ -1908,7 +1908,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     timedFeeds: [
       {
         id: 'sbx-1-raw',
-        source: 'VARDØ GLOBUS RADAR',
+        source: 'VARDØ GLOBUS (NORWAY)',
         title: 'LOFTED SHORT-RANGE ARC',
         readout:
           'Initial polar track shows very steep launch angle with rapid energy bleed — consistent with either a range test shot or geomagnetic multipath artifact.',
@@ -2031,7 +2031,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'adv-arctic',
         caller: 'CMDR. MOROZOV',
-        role: 'Adversary Arctic Line',
+        role: 'Russia Arctic Line (Barents / Kola)',
         triggerAtSimSec: 330,
         openingLine:
           'Watch Commander... why are your intercept sites warming up? We are conducting a scheduled unarmed range test toward Novaya Zemlya.',
@@ -2103,7 +2103,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       'Under heavy EW jamming and 12 airborne chaff decoys masquerading as a routine exercise, a single real ballistic warhead (Track #09-L) was fired at an allied Aegis picket ship in the Luzon Strait.',
     isRealWarhead: true,
     isPhysicalObject: true,
-    trueOrigin: 'State A',
+    trueOrigin: 'China',
     baseGmdPk: 20,
     discriminatedGmdPk: 85,
     decoySplitAtSimSec: 660,
@@ -2173,9 +2173,9 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'ew-signature',
         source: 'YONAGUNI EW STATION',
-        title: 'STATE A JAMMING BAND DETECTED',
+        title: 'CHINA JAMMING BAND DETECTED',
         readout:
-          'Directional jamming beams originating from coastal mobile arrays show State A military frequency-hopping signature.',
+          'Directional jamming beams originating from coastal mobile arrays show China military frequency-hopping signature.',
         confidence: 'CONTESTED',
         revealAtSimSec: 560,
       },
@@ -2211,15 +2211,15 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
         resultFeed: {
           id: 'res-ew-attrib',
           source: 'YONAGUNI SIGINT',
-          title: 'STATE A SEEKER EMISSION MATCH',
+          title: 'CHINA SEEKER EMISSION MATCH',
           readout:
-            'CONFIRMED: Active terminal seeker pulse matches State A coastal ballistic battery profile (97.2% confidence).',
+            'CONFIRMED: Active terminal seeker pulse matches China coastal ballistic battery profile (97.2% confidence).',
           confidence: 'HIGH',
           isKeyClue: true,
         },
         revealsStateAPropellant: true,
         advisorComment:
-          'Watch Officer: Real warhead AND State A active seeker signature confirmed!',
+          'Watch Officer: Real warhead AND China active seeker signature confirmed!',
       },
       {
         id: 'cyber-relay',
@@ -2244,7 +2244,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'okinawa-cmd',
         caller: 'GEN. NAKAMURA',
-        role: 'Allied Command Okinawa',
+        role: 'Philippines / Japan Allied Command (Okinawa)',
         triggerAtSimSec: 700,
         openingLine:
           'Watch Commander! Jamming is blinding our southern picket screens. Requesting immediate blind interceptor salvo into the chaff cloud NOW!',
@@ -2286,7 +2286,7 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       {
         id: 'adv-formosa',
         caller: 'COL. WEI',
-        role: 'Adversary Deconfliction Line',
+        role: 'China Deconfliction Line',
         triggerAtSimSec: 540,
         openingLine:
           'Watch Commander, these emissions are part of a routine electronic warfare exercise. Stay out of our declared corridor.',
@@ -2336,14 +2336,14 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
       },
     ],
     groundTruthTimeline: [
-      { simSec: 1080, text: 'State A activates heavy EW jamming over Luzon Strait and fires Track #09-L at allied picket ship.' },
+      { simSec: 1080, text: 'China activates heavy EW jamming over Luzon Strait and fires Track #09-L at allied picket ship.' },
       { simSec: 660, text: '12 airborne chaff decoys flood radar screens — blind Pk drops to 20%.', isTurningPoint: true },
       { simSec: 540, text: 'Adversary claims routine EW exercise while active seeker locks onto picket ship.' },
       { simSec: 300, text: 'Intercept window closes permanently.' },
       { simSec: 0, text: 'Track #09-L reaches allied picket ship (destroyed if discriminated & intercepted).' },
     ],
     optimalSummary:
-      'Run Kadena Aegis Clutter Discrimination before T-05:00, fire interceptors on Track #09-L (85% Pk), and brief Principal: Confirmed Launch — State A.',
+      'Run Kadena Aegis Clutter Discrimination before T-05:00, fire interceptors on Track #09-L (85% Pk), and brief Principal: Confirmed Launch — China.',
   },
 };
 

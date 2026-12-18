@@ -22,8 +22,10 @@ export type AssessmentOption =
 
 export type OriginOption =
   | 'Unknown'
-  | 'State A'
-  | 'State B'
+  | 'Russia'
+  | 'China'
+  | 'North Korea'
+  | 'Iran'
   | 'Rogue / Unauthorized'
   | 'Cyber / Non-State'
   | 'Misread Test';

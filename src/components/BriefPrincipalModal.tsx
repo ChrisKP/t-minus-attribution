@@ -18,12 +18,16 @@ const ASSESSMENTS: AssessmentOption[] = [
 
 const ORIGINS: OriginOption[] = [
   'Unknown',
-  'State A',
-  'State B',
+  'Russia',
+  'China',
+  'North Korea',
+  'Iran',
   'Rogue / Unauthorized',
   'Cyber / Non-State',
   'Misread Test',
 ];
+
+const SOVEREIGN_STATES: OriginOption[] = ['Russia', 'China', 'North Korea', 'Iran'];
 
 export const BriefPrincipalModal: React.FC<BriefPrincipalModalProps> = ({
   state,
@@ -34,10 +38,14 @@ export const BriefPrincipalModal: React.FC<BriefPrincipalModalProps> = ({
   const [origin, setOrigin] = useState<OriginOption>('Unknown');
 
   const isRetaliatoryRisk =
-    assessment === 'Confirmed Launch' && (origin === 'State A' || origin === 'State B');
+    assessment === 'Confirmed Launch' && SOVEREIGN_STATES.includes(origin);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4"
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="w-full max-w-lg border border-red-500/70 bg-[#11161D] shadow-2xl">
         {/* Header with live clock */}
         <div className="px-4 py-3 border-b border-[#1F2937] bg-red-950/30 flex items-center justify-between">
