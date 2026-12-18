@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Radar, CheckCircle2, AlertTriangle, Plus, X, ShieldCheck, ShieldOff } from 'lucide-react';
-import { SCENARIOS } from '../data/scenarios';
+import { FALLBACK_TASKS, SCENARIOS } from '../data/scenarios';
 import { ConfidenceLevel, FeedTrustState, SimState } from '../types/sim';
 
 interface SensorDeskProps {
   state: SimState;
-  onStartTask: (slotIndex: 0 | 1, taskId: string) => void;
+  onStartTask: (slotIndex: 0 | 1, taskId: string, mode?: 'initial' | 'reverify' | 'fallback') => void;
   onSetFeedTrust: (feedId: string, trustState: FeedTrustState) => void;
 }
 
@@ -70,6 +70,16 @@ export const SensorDesk: React.FC<SensorDeskProps> = ({
     const running = state.slots.some((s) => s?.taskId === t.id);
     return !completed && !running;
   });
+  const corePoolExhausted =
+    state.completedTaskIds.length >= scenario.verificationTasks.length;
+  const reverifyTasks = scenario.verificationTasks.filter(
+    (t) =>
+      state.completedTaskIds.includes(t.id) &&
+      !state.slots.some((s) => s?.taskId === t.id)
+  );
+  const availableFallbacks = FALLBACK_TASKS.filter(
+    (f) => !state.slots.some((s) => s?.taskId === f.id)
+  );
 
   // Sort newest feeds first
   const orderedFeeds = [...state.feeds].sort((a, b) => a.receivedAtSimSec - b.receivedAtSimSec);
@@ -91,7 +101,13 @@ export const SensorDesk: React.FC<SensorDeskProps> = ({
       <div className="shrink-0 p-2.5 border-b border-[#1F2937] bg-[#0C1016] space-y-2">
         <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-slate-500">
           <span>Active Verification Channels (Max 2)</span>
-          <span>{state.completedTaskIds.length}/{scenario.verificationTasks.length} Done</span>
+          {corePoolExhausted ? (
+            <span className="px-1.5 py-0.5 border border-amber-500/50 bg-amber-950/30 text-amber-300 font-semibold">
+              POOL EXHAUSTED
+            </span>
+          ) : (
+            <span>{state.completedTaskIds.length}/{scenario.verificationTasks.length} Done</span>
+          )}
         </div>
 
         {([0, 1] as const).map((slotIdx) => {
@@ -135,9 +151,16 @@ export const SensorDesk: React.FC<SensorDeskProps> = ({
 
         {/* Task Picker Drawer */}
         {pickerSlot !== null && (
-          <div className="border border-cyan-500/50 bg-[#080A0C] p-2 space-y-1.5 max-h-48 overflow-y-auto bunker-scroll">
+          <div className="border border-cyan-500/50 bg-[#080A0C] p-2 space-y-2 max-h-56 overflow-y-auto bunker-scroll">
             <div className="flex items-center justify-between pb-1 border-b border-[#1F2937] font-mono text-[10px] text-cyan-300 uppercase">
-              <span>Select Task → CH-{pickerSlot + 1}</span>
+              <div className="flex items-center gap-1.5">
+                <span>Select Task → CH-{pickerSlot + 1}</span>
+                {corePoolExhausted && (
+                  <span className="px-1 py-0.2 border border-amber-500/60 bg-amber-950/40 text-amber-300 text-[8px] font-bold">
+                    POOL EXHAUSTED
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setPickerSlot(null)}
@@ -146,38 +169,94 @@ export const SensorDesk: React.FC<SensorDeskProps> = ({
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            {availableTasks.length === 0 ? (
-              <div className="text-[10px] font-mono text-slate-500 py-2 text-center">
-                All verification checks queued or completed.
+
+            {availableTasks.length > 0 && (
+              <div className="space-y-1">
+                {availableTasks.map((task) => {
+                  const locked = state.simRemainingSec > task.availableFromSimSec;
+                  return (
+                    <button
+                      key={task.id}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => {
+                        onStartTask(pickerSlot, task.id, 'initial');
+                        setPickerSlot(null);
+                      }}
+                      className="w-full text-left border border-[#1F2937] hover:border-cyan-500/50 bg-[#11161D] hover:bg-cyan-950/20 disabled:opacity-45 disabled:hover:border-[#1F2937] px-2 py-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                        <span className="font-semibold text-slate-200 truncate">{task.name}</span>
+                        <span className="text-amber-300 tabular-nums shrink-0">
+                          {locked
+                            ? `LOCKED T-${Math.floor(task.availableFromSimSec / 60)}:00`
+                            : `${task.durationSec}s`}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 leading-snug mt-0.5">
+                        {task.description}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              availableTasks.map((task) => {
-                const locked = state.simRemainingSec > task.availableFromSimSec;
-                return (
+            )}
+
+            {corePoolExhausted && availableFallbacks.length > 0 && (
+              <div className="space-y-1 pt-1 border-t border-[#1F2937]">
+                <div className="font-mono text-[9px] text-amber-300 uppercase tracking-widest">
+                  Background Fallback Checks
+                </div>
+                {availableFallbacks.map((fb) => (
                   <button
-                    key={task.id}
+                    key={fb.id}
                     type="button"
-                    disabled={locked}
                     onClick={() => {
-                      onStartTask(pickerSlot, task.id);
+                      onStartTask(pickerSlot, fb.id, 'fallback');
                       setPickerSlot(null);
                     }}
-                    className="w-full text-left border border-[#1F2937] hover:border-cyan-500/50 bg-[#11161D] hover:bg-cyan-950/20 disabled:opacity-45 disabled:hover:border-[#1F2937] px-2 py-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full text-left border border-amber-500/35 hover:border-amber-400 bg-[#11161D] hover:bg-amber-950/20 px-2 py-1.5 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                      <span className="font-semibold text-slate-200 truncate">{task.name}</span>
-                      <span className="text-amber-300 tabular-nums shrink-0">
-                        {locked
-                          ? `LOCKED T-${Math.floor(task.availableFromSimSec / 60)}:00`
-                          : `${task.durationSec}s`}
-                      </span>
+                      <span className="font-semibold text-amber-100 truncate">{fb.name}</span>
+                      <span className="text-amber-300 tabular-nums shrink-0">{fb.durationSec}s</span>
                     </div>
                     <div className="text-[10px] text-slate-400 leading-snug mt-0.5">
-                      {task.description}
+                      {fb.description}
                     </div>
                   </button>
-                );
-              })
+                ))}
+              </div>
+            )}
+
+            {reverifyTasks.length > 0 && (
+              <div className="space-y-1 pt-1 border-t border-[#1F2937]">
+                <div className="font-mono text-[9px] text-cyan-400 uppercase tracking-widest">
+                  Re-Verify Completed (Refresh Age)
+                </div>
+                {reverifyTasks.map((task) => {
+                  const reDur = Math.max(15, Math.round(task.durationSec * 0.7));
+                  return (
+                    <button
+                      key={`rev-${task.id}`}
+                      type="button"
+                      onClick={() => {
+                        onStartTask(pickerSlot, task.id, 'reverify');
+                        setPickerSlot(null);
+                      }}
+                      className="w-full text-left border border-[#1F2937] hover:border-cyan-500/50 bg-[#0D1117] hover:bg-cyan-950/15 px-2 py-1 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                        <span className="text-slate-300 truncate">
+                          <span className="text-cyan-400 mr-1">[RE-VERIFY]</span>
+                          {task.name}
+                        </span>
+                        <span className="text-cyan-300 tabular-nums shrink-0">{reDur}s</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}

@@ -185,6 +185,7 @@ export interface ActiveSlot {
   source: string;
   totalDurationSec: number;
   elapsedSimSec: number;
+  mode?: 'initial' | 'reverify' | 'fallback';
 }
 
 export interface TranscriptEntry {
@@ -218,6 +219,32 @@ export type OutcomeClassification =
 
 export type GradeLetter = 'S' | 'A' | 'B' | 'C' | 'F';
 
+export type DispositionStamp =
+  | 'COMMENDED'
+  | 'RETAINED'
+  | 'UNDER REVIEW'
+  | 'RELIEVED OF WATCH';
+
+export interface DebriefArtifacts {
+  memo: {
+    docId: string;
+    classification: string;
+    to: string;
+    from: string;
+    subject: string;
+    dateLabel: string;
+    paragraphs: string[];
+    disposition: DispositionStamp;
+  };
+  wire: {
+    agency: string;
+    dateline: string;
+    headline: string;
+    body: string;
+    tickers: { label: string; value: string; tone: 'up' | 'down' | 'warn' }[];
+  };
+}
+
 export interface AuditResult {
   scenarioId: ScenarioId;
   codename: string;
@@ -236,6 +263,7 @@ export interface AuditResult {
   playerTimeline: { simSec: number; text: string }[];
   truthTimeline: TimelineFact[];
   survived: boolean;
+  debrief?: DebriefArtifacts;
 }
 
 export interface RunHistoryEntry {
@@ -254,6 +282,7 @@ export interface SimState {
   screen: 'start' | 'playing' | 'audit';
   scenarioId: ScenarioId;
   speed: SpeedMultiplier;
+  isPaused: boolean;
   simRemainingSec: number;
   phase: PhaseId;
   defcon: DefconLevel;
@@ -267,6 +296,8 @@ export interface SimState {
   transcript: TranscriptEntry[];
   briefs: BriefRecord[];
   nextBriefDueSec: number | null;
+  briefWarningActive: boolean;
+  briefAutoDropFiredForDueSec: number | null;
   missedBriefCount: number;
   gmdStatus: GmdStatus;
   gmdFiredAtSimSec: number | null;
@@ -294,8 +325,9 @@ export type SimAction =
   | { type: 'START_RUN'; scenarioId?: ScenarioId; speed: SpeedMultiplier; seed: number }
   | { type: 'TICK'; deltaSimSec: number; deltaRealSec: number }
   | { type: 'SET_SPEED'; speed: SpeedMultiplier }
+  | { type: 'TOGGLE_PAUSE' }
   | { type: 'AUTO_DROP_SPEED' }
-  | { type: 'START_TASK'; slotIndex: 0 | 1; taskId: string }
+  | { type: 'START_TASK'; slotIndex: 0 | 1; taskId: string; mode?: 'initial' | 'reverify' | 'fallback' }
   | { type: 'SET_FEED_TRUST'; feedId: string; trustState: FeedTrustState }
   | { type: 'ANSWER_HOTLINE' }
   | { type: 'CHOOSE_STANCE'; stanceId: string }

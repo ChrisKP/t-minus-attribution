@@ -148,12 +148,34 @@ export const CommsPanel: React.FC<CommsPanelProps> = ({
       </div>
 
       {/* Pinned Red Line — Brief the Principal */}
-      <div className="shrink-0 p-2.5 border-t border-red-500/40 bg-red-950/20 space-y-1.5">
+      <div
+        className={`shrink-0 p-2.5 border-t space-y-1.5 transition-colors ${
+          briefCountdown !== null && briefCountdown <= 30
+            ? 'border-amber-400 bg-amber-950/35'
+            : 'border-red-500/40 bg-red-950/20'
+        }`}
+      >
         <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-widest">
-          <span className="text-red-300 font-semibold">Red Line — The Principal</span>
-          <span className="tabular-nums text-amber-300">
+          <span
+            className={
+              briefCountdown !== null && briefCountdown <= 30
+                ? 'text-amber-300 font-bold'
+                : 'text-red-300 font-semibold'
+            }
+          >
+            Red Line — The Principal
+          </span>
+          <span
+            className={`tabular-nums ${
+              briefCountdown !== null && briefCountdown <= 30
+                ? 'text-amber-200 font-bold animate-pulse'
+                : 'text-amber-300'
+            }`}
+          >
             {briefCountdown !== null
-              ? `DUE: ${formatSimTime(briefCountdown).slice(2)}`
+              ? briefCountdown <= 30
+                ? `BRIEF DUE IN ${formatSimTime(briefCountdown).slice(2)}`
+                : `DUE: ${formatSimTime(briefCountdown).slice(2)}`
               : 'FINAL PHASE'}
           </span>
         </div>

@@ -41,6 +41,7 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
       ? 'INTERCEPT MISS'
       : `HOLD 2.0S • Pk ${scenario.isRealWarhead ? `${livePk}%` : 'N/A'}`;
 
+  const paused = state.isPaused;
   const defconNeedsTwoKey = state.defcon <= 3 && state.defcon > 1;
   const defconLabel =
     state.defcon === 1 ? 'MAX DEFCON 1' : `RAISE DEFCON ${state.defcon - 1}`;
@@ -52,7 +53,8 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
         {defconNeedsTwoKey ? (
           <TwoKeyButton
             label={defconLabel}
-            sublabel={`HOLD 2.0S • FROM ${state.defcon}`}
+            sublabel={paused ? 'PAUSED — RESUME TO ORDER' : `HOLD 2.0S • FROM ${state.defcon}`}
+            disabled={paused}
             variant="crimson"
             icon={<ShieldAlert className="w-3.5 h-3.5" />}
             onConfirm={onRaiseDefcon}
@@ -61,7 +63,7 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
         ) : (
           <button
             type="button"
-            disabled={state.defcon <= 1}
+            disabled={paused || state.defcon <= 1}
             onClick={onRaiseDefcon}
             className="border border-amber-500/60 bg-amber-950/25 hover:bg-amber-950/45 disabled:border-[#1F2937] disabled:bg-[#0D1117] disabled:text-slate-500 px-3 py-2 text-left font-mono transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
@@ -70,7 +72,7 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
               <span>{defconLabel}</span>
             </div>
             <div className="text-[10px] text-slate-400 mt-0.5">
-              {state.defcon <= 1 ? 'MAXIMUM POSTURE' : 'SINGLE KEY (4→3)'}
+              {paused ? 'PAUSED — RESUME TO ORDER' : state.defcon <= 1 ? 'MAXIMUM POSTURE' : 'SINGLE KEY (4→3)'}
             </div>
           </button>
         )}
@@ -78,8 +80,8 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
         {/* 2. FIRE GMD SALVO */}
         <TwoKeyButton
           label="FIRE GMD SALVO"
-          sublabel={gmdSublabel}
-          disabled={!gmdReady}
+          sublabel={paused ? 'PAUSED — RESUME TO ORDER' : gmdSublabel}
+          disabled={paused || !gmdReady}
           variant="crimson"
           icon={<Crosshair className="w-3.5 h-3.5" />}
           onConfirm={onFireGmd}
@@ -89,8 +91,8 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
         {/* 3. CIVILIAN EAS ALERT */}
         <TwoKeyButton
           label={state.easIssued ? 'EAS ACTIVE' : 'CIVILIAN EAS ALERT'}
-          sublabel={state.easIssued ? 'WEST COAST WARNED' : 'HOLD 2.0S • SHELTER'}
-          disabled={state.easIssued}
+          sublabel={paused ? 'PAUSED — RESUME TO ORDER' : state.easIssued ? 'WEST COAST WARNED' : 'HOLD 2.0S • SHELTER'}
+          disabled={paused || state.easIssued}
           variant="amber"
           icon={<Megaphone className="w-3.5 h-3.5" />}
           onConfirm={onIssueEas}
@@ -100,8 +102,8 @@ export const OrdersStrip: React.FC<OrdersStripProps> = ({
         {/* 4. SCRAMBLE BOMBERS */}
         <TwoKeyButton
           label={state.bombersScrambled ? 'BOMBERS AIRBORNE' : 'SCRAMBLE BOMBERS'}
-          sublabel={state.bombersScrambled ? 'STRATCOM LAUNCHED' : 'HOLD 2.0S • HIGH ESC'}
-          disabled={state.bombersScrambled}
+          sublabel={paused ? 'PAUSED — RESUME TO ORDER' : state.bombersScrambled ? 'STRATCOM LAUNCHED' : 'HOLD 2.0S • HIGH ESC'}
+          disabled={paused || state.bombersScrambled}
           variant="crimson"
           icon={<PlaneTakeoff className="w-3.5 h-3.5" />}
           onConfirm={onScrambleBombers}

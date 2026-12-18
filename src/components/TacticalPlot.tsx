@@ -323,6 +323,7 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
                 stroke="#22D3EE"
                 strokeWidth="0.9"
                 className="animate-radar-pulse"
+                style={{ animationPlayState: state.isPaused ? 'paused' : 'running' }}
               />
               <circle
                 cx={primarySensor.px[0]}
@@ -332,7 +333,10 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
                 stroke="#22D3EE"
                 strokeWidth="0.7"
                 className="animate-radar-pulse"
-                style={{ animationDelay: '1.8s' }}
+                style={{
+                  animationDelay: '1.8s',
+                  animationPlayState: state.isPaused ? 'paused' : 'running',
+                }}
               />
             </g>
           )}
@@ -565,11 +569,15 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
           )}
 
           {/* Great-Circle Trajectory Arc */}
-          <g className={sbirsFlagged ? 'animate-flicker-ghost' : ''}>
+          <g
+            className={sbirsFlagged ? 'animate-flicker-ghost' : ''}
+            style={sbirsFlagged ? { animationPlayState: state.isPaused ? 'paused' : 'running' } : undefined}
+          >
             <path
               d={trajectoryData.arcPath}
               fill="none"
               className={!sbirsFlagged ? 'animate-dash-flow' : undefined}
+              style={!sbirsFlagged ? { animationPlayState: state.isPaused ? 'paused' : 'running' } : undefined}
               filter={useOffshore ? 'url(#glowCyan)' : sbirsFlagged ? undefined : 'url(#glowCrimson)'}
               stroke={
                 sbirsFlagged
@@ -656,6 +664,7 @@ export const TacticalPlot: React.FC<TacticalPlotProps> = ({ state }) => {
                 d={gmdArcPath}
                 fill="none"
                 className="animate-dash-flow"
+                style={{ animationPlayState: state.isPaused ? 'paused' : 'running' }}
                 stroke="#22D3EE"
                 strokeWidth="1.6"
                 strokeDasharray="5 3"

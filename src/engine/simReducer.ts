@@ -1,4 +1,4 @@
-import { SCENARIOS, pickRandomScenarioId } from '../data/scenarios';
+import { FALLBACK_TASKS, SCENARIOS, pickRandomScenarioId } from '../data/scenarios';
 import {
   ActiveSlot,
   AssessmentOption,
@@ -12,7 +12,7 @@ import {
   TelemetryFeed,
   TranscriptEntry,
 } from '../types/sim';
-import { evaluateRun } from './evaluator';
+import { evaluateRun, formatSimTime } from './evaluator';
 
 export const TOTAL_SIM_SEC = 1080; // 18:00
 export const BRIEF_CHECKPOINTS = [720, 420, 90]; // T-12:00, T-07:00, T-01:30
@@ -142,6 +142,7 @@ export function createInitialState(
     screen: 'start',
     scenarioId,
     speed,
+    isPaused: false,
     simRemainingSec: startSec,
     phase: startPhase,
     defcon: 4,
@@ -172,6 +173,8 @@ export function createInitialState(
     ],
     briefs: [],
     nextBriefDueSec: firstBriefDue,
+    briefWarningActive: false,
+    briefAutoDropFiredForDueSec: null,
     missedBriefCount: 0,
     gmdStatus: startSec <= 540 && startSec > 300 ? 'READY' : startSec <= 300 ? 'WINDOW_CLOSED' : 'LOCKED_EARLY',
     gmdFiredAtSimSec: null,
@@ -202,10 +205,15 @@ export function createInitialState(
   };
 }
 
+const MIN_BRIEF_LEAD_SEC = 45;
+
 function getNextBriefDue(currentSec: number, currentDue: number | null): number | null {
-  if (currentDue === null) return null;
   for (const cp of BRIEF_CHECKPOINTS) {
-    if (cp < currentSec - 20) return cp;
+    const isFuture = cp < currentSec - MIN_BRIEF_LEAD_SEC;
+    const isAfterCurrent = currentDue === null || cp < currentDue;
+    if (isFuture && isAfterCurrent) {
+      return cp;
+    }
   }
   return null;
 }
@@ -238,6 +246,11 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       return { ...state, speed: action.speed };
     }
 
+    case 'TOGGLE_PAUSE': {
+      if (state.screen !== 'playing') return state;
+      return { ...state, isPaused: !state.isPaused };
+    }
+
     case 'AUTO_DROP_SPEED': {
       if (state.screen !== 'playing' || state.speed <= 1) return state;
       return {
@@ -248,7 +261,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     }
 
     case 'TICK': {
-      if (state.screen !== 'playing') return state;
+      if (state.screen !== 'playing' || state.isPaused) return state;
 
       const scenario = SCENARIOS[state.scenarioId];
       const nextSimSec = Math.max(0, state.simRemainingSec - action.deltaSimSec);
@@ -274,6 +287,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       let resolvedHotlineIds = state.resolvedHotlineIds;
       let completedTaskIds = state.completedTaskIds;
       let nextBriefDueSec = state.nextBriefDueSec;
+      let briefWarningActive = state.briefWarningActive;
+      let briefAutoDropFiredForDueSec = state.briefAutoDropFiredForDueSec;
       let missedBriefCount = state.missedBriefCount;
       let decoyDiscriminated = state.decoyDiscriminated;
       let offshoreImpactConfirmed = state.offshoreImpactConfirmed;
@@ -376,48 +391,86 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         if (!slot) continue;
         const newElapsed = slot.elapsedSimSec + action.deltaSimSec;
         if (newElapsed >= slot.totalDurationSec) {
-          const taskDef = scenario.verificationTasks.find((t) => t.id === slot.taskId);
           nextSlots[i] = null;
           triggerAutoDrop();
-          if (taskDef) {
-            completedTaskIds = [...completedTaskIds, taskDef.id];
-            if (!feedsChanged) {
-              feeds = [...feeds];
-              feedsChanged = true;
-            }
-            if (!feeds.some((f) => f.id === taskDef.resultFeed.id)) {
-              feeds.push({
-                ...taskDef.resultFeed,
-                revealAtSimSec: nextSimSec,
-                receivedAtSimSec: nextSimSec,
-                trustState: 'TRUSTED',
-              });
-            }
-            if (taskDef.unlocksDecoyDiscrimination) decoyDiscriminated = true;
-            if (taskDef.shiftsOffshoreImpact) offshoreImpactConfirmed = true;
-            if (taskDef.revealsSpoof) spoofRevealed = true;
-            if (taskDef.revealsRogueSub) rogueSubRevealed = true;
-            if (taskDef.revealsStateAPropellant) stateAPropellantRevealed = true;
 
-            pushLog(
-              makeTranscriptEntry(
-                nextSimSec,
-                'SYSTEM',
-                `TASK COMPLETE: ${taskDef.source}`,
-                taskDef.resultFeed.title,
-                'cyan'
-              )
-            );
-            pushLog(
-              makeTranscriptEntry(
-                nextSimSec,
-                'ADVISOR',
-                'WATCH OFFICER',
-                taskDef.advisorComment,
-                taskDef.resultFeed.isKeyClue ? 'amber' : 'neutral'
-              )
-            );
-            pushEvent(nextSimSec, `Verified ${taskDef.name}: ${taskDef.resultFeed.title}`, 'INTEL');
+          if (slot.mode === 'fallback') {
+            const fb = FALLBACK_TASKS.find((f) => f.id === slot.taskId);
+            if (fb) {
+              principalTrust = clamp(principalTrust + 2);
+              pushLog(
+                makeTranscriptEntry(
+                  nextSimSec,
+                  'SYSTEM',
+                  `CHECK: ${fb.source}`,
+                  `${fb.name} — ${fb.transcriptNote}`,
+                  'neutral'
+                )
+              );
+            }
+          } else if (slot.mode === 'reverify') {
+            const taskDef = scenario.verificationTasks.find((t) => t.id === slot.taskId);
+            if (taskDef) {
+              if (!feedsChanged) {
+                feeds = [...feeds];
+                feedsChanged = true;
+              }
+              const idx = feeds.findIndex((f) => f.id === taskDef.resultFeed.id);
+              if (idx >= 0) {
+                feeds[idx] = { ...feeds[idx], receivedAtSimSec: nextSimSec };
+              }
+              pushLog(
+                makeTranscriptEntry(
+                  nextSimSec,
+                  'SYSTEM',
+                  `RE-VERIFY: ${taskDef.source}`,
+                  `${taskDef.name} refreshed — reading consistent with prior capture (data age reset).`,
+                  'cyan'
+                )
+              );
+            }
+          } else {
+            const taskDef = scenario.verificationTasks.find((t) => t.id === slot.taskId);
+            if (taskDef) {
+              completedTaskIds = [...completedTaskIds, taskDef.id];
+              if (!feedsChanged) {
+                feeds = [...feeds];
+                feedsChanged = true;
+              }
+              if (!feeds.some((f) => f.id === taskDef.resultFeed.id)) {
+                feeds.push({
+                  ...taskDef.resultFeed,
+                  revealAtSimSec: nextSimSec,
+                  receivedAtSimSec: nextSimSec,
+                  trustState: 'TRUSTED',
+                });
+              }
+              if (taskDef.unlocksDecoyDiscrimination) decoyDiscriminated = true;
+              if (taskDef.shiftsOffshoreImpact) offshoreImpactConfirmed = true;
+              if (taskDef.revealsSpoof) spoofRevealed = true;
+              if (taskDef.revealsRogueSub) rogueSubRevealed = true;
+              if (taskDef.revealsStateAPropellant) stateAPropellantRevealed = true;
+
+              pushLog(
+                makeTranscriptEntry(
+                  nextSimSec,
+                  'SYSTEM',
+                  `TASK COMPLETE: ${taskDef.source}`,
+                  taskDef.resultFeed.title,
+                  'cyan'
+                )
+              );
+              pushLog(
+                makeTranscriptEntry(
+                  nextSimSec,
+                  'ADVISOR',
+                  'WATCH OFFICER',
+                  taskDef.advisorComment,
+                  taskDef.resultFeed.isKeyClue ? 'amber' : 'neutral'
+                )
+              );
+              pushEvent(nextSimSec, `Verified ${taskDef.name}: ${taskDef.resultFeed.title}`, 'INTEL');
+            }
           }
         } else {
           nextSlots[i] = { ...slot, elapsedSimSec: newElapsed };
@@ -528,27 +581,37 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         }
       }
 
-      // Principal brief checkpoint enforcement & 00:15 auto-drop warning
-      if (
-        nextBriefDueSec !== null &&
-        state.simRemainingSec - nextBriefDueSec > 15 &&
-        nextSimSec - nextBriefDueSec <= 15
-      ) {
-        triggerAutoDrop();
-      }
-      if (nextBriefDueSec !== null && nextSimSec <= nextBriefDueSec) {
+      // Principal brief checkpoint enforcement: 00:30 warning, 00:15 auto-1x, exact audit logging
+      if (nextBriefDueSec !== null && nextBriefDueSec >= nextSimSec) {
+        // Guard against any stale/past checkpoint firing erroneously after a reset
         missedBriefCount += 1;
         principalTrust = clamp(principalTrust - 12);
+        const exactTs = formatSimTime(nextSimSec);
+        const posture = `DEFCON ${state.defcon} | PHASE ${nextPhase} | ESC ${Math.round(adversaryEscalation)}%`;
+        const missText = `MISSED_BRIEFING_CHECKPOINT (${exactTs} | ${posture}) — Due ${formatSimTime(nextBriefDueSec)} elapsed without a Principal brief.`;
         pushLog(
           makeTranscriptEntry(
             nextSimSec,
             'PRINCIPAL',
             'THE WHITE HOUSE',
-            'MISSED BRIEFING CHECKPOINT! Watch Commander, silence in the command bunker is unacceptable.',
+            missText,
             'crimson'
           )
         );
+        pushEvent(nextSimSec, missText, 'BRIEF');
+        briefWarningActive = false;
+        briefAutoDropFiredForDueSec = null;
         nextBriefDueSec = getNextBriefDue(nextSimSec, nextBriefDueSec);
+      } else if (nextBriefDueSec !== null) {
+        const remainingToBrief = nextSimSec - nextBriefDueSec;
+        briefWarningActive = remainingToBrief <= 30;
+        if (remainingToBrief <= 15 && briefAutoDropFiredForDueSec !== nextBriefDueSec) {
+          triggerAutoDrop();
+          briefAutoDropFiredForDueSec = nextBriefDueSec;
+        }
+      } else {
+        briefWarningActive = false;
+        briefAutoDropFiredForDueSec = null;
       }
 
       // Early closeout timer (e.g. stand down on non-warhead or confirmed kill)
@@ -571,6 +634,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         resolvedHotlineIds,
         transcript,
         nextBriefDueSec,
+        briefWarningActive,
+        briefAutoDropFiredForDueSec,
         missedBriefCount,
         principalTrust,
         adversaryEscalation,
@@ -600,12 +665,77 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     case 'START_TASK': {
       if (state.screen !== 'playing') return state;
       if (state.slots[action.slotIndex] !== null) return state;
-      if (state.completedTaskIds.includes(action.taskId)) return state;
       if (state.slots.some((s) => s?.taskId === action.taskId)) return state;
 
+      const mode = action.mode ?? 'initial';
       const scenario = SCENARIOS[state.scenarioId];
+
+      if (mode === 'fallback') {
+        const fb = FALLBACK_TASKS.find((f) => f.id === action.taskId);
+        if (!fb) return state;
+        const nextSlots: [ActiveSlot | null, ActiveSlot | null] = [
+          state.slots[0],
+          state.slots[1],
+        ];
+        nextSlots[action.slotIndex] = {
+          taskId: fb.id,
+          taskName: fb.name,
+          source: fb.source,
+          totalDurationSec: fb.durationSec,
+          elapsedSimSec: 0,
+          mode: 'fallback',
+        };
+        return {
+          ...state,
+          slots: nextSlots,
+          transcript: [
+            ...state.transcript,
+            makeTranscriptEntry(
+              state.simRemainingSec,
+              'SYSTEM',
+              `CHANNEL ${action.slotIndex + 1}`,
+              `Tasked background check: ${fb.name} (${fb.durationSec}s).`,
+              'neutral'
+            ),
+          ],
+        };
+      }
+
       const taskDef = scenario.verificationTasks.find((t) => t.id === action.taskId);
       if (!taskDef) return state;
+
+      if (mode === 'reverify') {
+        if (!state.completedTaskIds.includes(action.taskId)) return state;
+        const duration = Math.max(15, Math.round(taskDef.durationSec * 0.7));
+        const nextSlots: [ActiveSlot | null, ActiveSlot | null] = [
+          state.slots[0],
+          state.slots[1],
+        ];
+        nextSlots[action.slotIndex] = {
+          taskId: taskDef.id,
+          taskName: `RE-VERIFY: ${taskDef.name}`,
+          source: taskDef.source,
+          totalDurationSec: duration,
+          elapsedSimSec: 0,
+          mode: 'reverify',
+        };
+        return {
+          ...state,
+          slots: nextSlots,
+          transcript: [
+            ...state.transcript,
+            makeTranscriptEntry(
+              state.simRemainingSec,
+              'SYSTEM',
+              `CHANNEL ${action.slotIndex + 1}`,
+              `Re-verifying ${taskDef.name} (${duration}s) to refresh data age.`,
+              'cyan'
+            ),
+          ],
+        };
+      }
+
+      if (state.completedTaskIds.includes(action.taskId)) return state;
       if (state.simRemainingSec > taskDef.availableFromSimSec) return state;
 
       const nextSlots: [ActiveSlot | null, ActiveSlot | null] = [
@@ -618,6 +748,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         source: taskDef.source,
         totalDurationSec: taskDef.durationSec,
         elapsedSimSec: 0,
+        mode: 'initial',
       };
 
       return {
@@ -767,7 +898,11 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         reaction = 'Acknowledged. Elevating senior staff briefing readiness pending final confirmation.';
       }
 
-      const nextBriefDueSec = getNextBriefDue(state.simRemainingSec, state.nextBriefDueSec);
+      let nextBriefDueSec = getNextBriefDue(state.simRemainingSec, state.nextBriefDueSec);
+      // Explicit guard: never schedule a briefing checkpoint in the past or equal to current clock
+      if (nextBriefDueSec !== null && nextBriefDueSec >= state.simRemainingSec) {
+        nextBriefDueSec = null;
+      }
 
       return {
         ...state,
@@ -781,6 +916,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
           },
         ],
         nextBriefDueSec,
+        briefWarningActive: false,
+        briefAutoDropFiredForDueSec: null,
         principalTrust: clamp(state.principalTrust + trustDelta),
         adversaryEscalation: clamp(state.adversaryEscalation + escalationDelta),
         retaliationTriggered,
@@ -813,7 +950,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     }
 
     case 'RAISE_DEFCON': {
-      if (state.defcon <= 1) return state;
+      if (state.isPaused || state.defcon <= 1) return state;
       const nextDefcon = (state.defcon - 1) as DefconLevel;
       const escAdd = nextDefcon === 1 ? 26 : nextDefcon === 2 ? 16 : 8;
       return {
@@ -842,7 +979,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     }
 
     case 'FIRE_GMD': {
-      if (state.gmdStatus !== 'READY') return state;
+      if (state.isPaused || state.gmdStatus !== 'READY') return state;
       const pk = computeLiveGmdPk(state);
       return {
         ...state,
@@ -872,7 +1009,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     }
 
     case 'ISSUE_EAS': {
-      if (state.easIssued) return state;
+      if (state.isPaused || state.easIssued) return state;
       return {
         ...state,
         easIssued: true,
@@ -901,7 +1038,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     }
 
     case 'SCRAMBLE_BOMBERS': {
-      if (state.bombersScrambled) return state;
+      if (state.isPaused || state.bombersScrambled) return state;
       return {
         ...state,
         bombersScrambled: true,

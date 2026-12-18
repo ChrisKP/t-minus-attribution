@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX, ShieldAlert, Activity } from 'lucide-react';
+import { Volume2, VolumeX, ShieldAlert, Activity, Pause, Play } from 'lucide-react';
 import { formatSimTime } from '../engine/evaluator';
 import { getNextGate, getPhaseName } from '../engine/simReducer';
 import { SimState, SpeedMultiplier } from '../types/sim';
@@ -8,11 +8,17 @@ interface TopBarProps {
   state: SimState;
   onToggleMute: () => void;
   onSetSpeed: (speed: SpeedMultiplier) => void;
+  onTogglePause: () => void;
 }
 
 const SPEED_OPTIONS: SpeedMultiplier[] = [1, 2, 4];
 
-export const TopBar: React.FC<TopBarProps> = ({ state, onToggleMute, onSetSpeed }) => {
+export const TopBar: React.FC<TopBarProps> = ({
+  state,
+  onToggleMute,
+  onSetSpeed,
+  onTogglePause,
+}) => {
   const gate = getNextGate(state.simRemainingSec);
   const gatePct = Math.max(0, Math.min(100, (gate.remainingSec / gate.totalSec) * 100));
 
@@ -60,11 +66,13 @@ export const TopBar: React.FC<TopBarProps> = ({ state, onToggleMute, onSetSpeed 
         <div className="flex items-center gap-2.5">
           <div className="flex items-baseline gap-1.5">
             <span
-              className={`font-mono text-2xl sm:text-3xl font-bold tracking-tight tabular-nums leading-none ${clockColor}`}
+              className={`font-mono text-2xl sm:text-3xl font-bold tracking-tight tabular-nums leading-none transition-opacity ${
+                state.isPaused ? 'opacity-50' : ''
+              } ${clockColor}`}
             >
               {formatSimTime(state.simRemainingSec, true)}
             </span>
-            {state.speed > 1 && (
+            {state.speed > 1 && !state.isPaused && (
               <span
                 className="font-mono text-sm font-bold text-[#F59E0B] tracking-tighter animate-pulse select-none"
                 title={`Time compression active (${state.speed}x)`}
@@ -104,6 +112,29 @@ export const TopBar: React.FC<TopBarProps> = ({ state, onToggleMute, onSetSpeed 
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={onTogglePause}
+            title="Pause / Resume Simulation (Key: P)"
+            className={`inline-flex items-center gap-1 px-2 py-1 border font-mono text-[10px] font-bold tracking-wider uppercase transition-colors cursor-pointer ${
+              state.isPaused
+                ? 'border-amber-400 bg-amber-500/25 text-amber-200'
+                : 'border-[#1F2937] bg-[#080A0C] text-slate-300 hover:border-slate-500 hover:text-white'
+            }`}
+          >
+            {state.isPaused ? (
+              <>
+                <Play className="w-3 h-3 fill-current" />
+                <span>Resume</span>
+              </>
+            ) : (
+              <>
+                <Pause className="w-3 h-3" />
+                <span>Pause</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 

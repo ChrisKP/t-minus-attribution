@@ -36,9 +36,9 @@ export function App() {
     soundEngine.setMuted(state.muted);
   }, [state.muted]);
 
-  // Fixed-delta simulation loop (no pause during active crisis)
+  // Fixed-delta simulation loop (freezes cleanly when paused with zero dt jump on resume)
   useEffect(() => {
-    if (state.screen !== 'playing') return;
+    if (state.screen !== 'playing' || state.isPaused) return;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -58,9 +58,9 @@ export function App() {
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [state.screen, state.speed]);
+  }, [state.screen, state.speed, state.isPaused]);
 
-  // Keyboard shortcuts for time compression (1, 2, 3 -> 1x, 2x, 4x; Space toggles 1x/4x)
+  // Keyboard shortcuts for pause (P) and time compression (1, 2, 3 -> 1x, 2x, 4x; Space toggles 1x/4x)
   useEffect(() => {
     if (state.screen !== 'playing') return;
 
@@ -69,7 +69,9 @@ export function App() {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
 
-      if (e.key === '1') {
+      if (e.key === 'p' || e.key === 'P') {
+        dispatch({ type: 'TOGGLE_PAUSE' });
+      } else if (e.key === '1') {
         dispatch({ type: 'SET_SPEED', speed: 1 });
       } else if (e.key === '2') {
         dispatch({ type: 'SET_SPEED', speed: 2 });
@@ -87,7 +89,7 @@ export function App() {
 
   // Procedural Web Audio event triggers
   useEffect(() => {
-    if (state.screen !== 'playing') return;
+    if (state.screen !== 'playing' || state.isPaused) return;
 
     if (state.lastTickWholeSec !== prevWholeSecRef.current) {
       prevWholeSecRef.current = state.lastTickWholeSec;
@@ -125,6 +127,7 @@ export function App() {
   }, [
     state.screen,
     state.speed,
+    state.isPaused,
     state.lastTickWholeSec,
     state.phase,
     state.completedTaskIds.length,
@@ -209,14 +212,21 @@ export function App() {
           state={state}
           onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
           onSetSpeed={(speed) => dispatch({ type: 'SET_SPEED', speed })}
+          onTogglePause={() => dispatch({ type: 'TOGGLE_PAUSE' })}
         />
+
+        {state.isPaused && (
+          <div className="shrink-0 bg-amber-500/20 border-b border-amber-500/70 px-3 py-1 flex items-center justify-center gap-2 font-mono text-[10px] font-bold tracking-[0.22em] text-amber-200 uppercase">
+            <span>SIMULATION PAUSED — PRESS P OR RESUME TO CONTINUE</span>
+          </div>
+        )}
 
         {/* Locked 3-Column Cockpit */}
         <main className="flex-1 min-h-0 p-2 grid grid-cols-1 lg:grid-cols-[310px_1fr_320px] gap-2 overflow-y-auto lg:overflow-hidden">
           <SensorDesk
             state={state}
-            onStartTask={(slotIndex, taskId) =>
-              dispatch({ type: 'START_TASK', slotIndex, taskId })
+            onStartTask={(slotIndex, taskId, mode) =>
+              dispatch({ type: 'START_TASK', slotIndex, taskId, mode })
             }
             onSetFeedTrust={(feedId, trustState) =>
               dispatch({ type: 'SET_FEED_TRUST', feedId, trustState })

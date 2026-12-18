@@ -37,7 +37,7 @@ export const BriefPrincipalModal: React.FC<BriefPrincipalModalProps> = ({
     assessment === 'Confirmed Launch' && (origin === 'State A' || origin === 'State B');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
       <div className="w-full max-w-lg border border-red-500/70 bg-[#11161D] shadow-2xl">
         {/* Header with live clock */}
         <div className="px-4 py-3 border-b border-[#1F2937] bg-red-950/30 flex items-center justify-between">

@@ -1,4 +1,5 @@
 import { SCENARIOS } from '../data/scenarios';
+import { generateDebriefArtifacts } from './debriefGenerator';
 import {
   AuditResult,
   GradeLetter,
@@ -451,7 +452,7 @@ export function evaluateRun(state: SimState): AuditResult {
 
   const truthTimeline: TimelineFact[] = scenario.groundTruthTimeline;
 
-  return {
+  const baseResult: AuditResult = {
     scenarioId: state.scenarioId,
     codename: scenario.codename,
     outcomeTitle,
@@ -465,5 +466,10 @@ export function evaluateRun(state: SimState): AuditResult {
     playerTimeline,
     truthTimeline,
     survived,
+  };
+
+  return {
+    ...baseResult,
+    debrief: generateDebriefArtifacts(scenario, baseResult, state),
   };
 }

@@ -2358,6 +2358,45 @@ export const SCENARIO_LIST: ScenarioDefinition[] = [
   SCENARIOS['formosa-gate'],
 ];
 
+export interface FallbackTaskDef {
+  id: string;
+  name: string;
+  source: string;
+  durationSec: number;
+  description: string;
+  transcriptNote: string;
+}
+
+export const FALLBACK_TASKS: FallbackTaskDef[] = [
+  {
+    id: 'fallback-comms-noise',
+    name: 'Comms Noise Sweep',
+    source: 'DISA / ELINT',
+    durationSec: 20,
+    description: 'Scan command frequencies for carrier drop, jamming bleed, or spoofed packet chatter.',
+    transcriptNote:
+      'Background comms sweep clean — baseline atmospheric noise floor, no new jamming carriers detected. Red Line prep note queued.',
+  },
+  {
+    id: 'fallback-allied-ping',
+    name: 'Allied Readiness Ping',
+    source: 'NATO / PACOM',
+    durationSec: 25,
+    description: 'Poll regional watch floors to confirm no unilateral escalatory posture shifts.',
+    transcriptNote:
+      'Allied watch floors confirm posture holds steady pending your assessment. Brief note forwarded to White House Situation Room.',
+  },
+  {
+    id: 'fallback-telemetry-drift',
+    name: 'Telemetry Drift Audit',
+    source: 'NORAD / C4I',
+    durationSec: 20,
+    description: 'Cross-check sensor clock synchronization and backup downlink latency.',
+    transcriptNote:
+      'Clock sync audit nominal (<8ms variance across primary downlinks). Existing sensor confidence brackets hold steady.',
+  },
+];
+
 export function pickRandomScenarioId(): ScenarioId {
   const ids = Object.keys(SCENARIOS) as ScenarioId[];
   return ids[Math.floor(Math.random() * ids.length)];
